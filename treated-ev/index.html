@@ -1,65 +1,130 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Treated EV · Support</title>
-<meta name="description" content="Help and contact for the Treated EV iPhone app.">
+<title>Treated EV: free EV trip planner for iPhone</title>
+<meta name="description" content="Plan an electric car trip with the charging stops worked out for your car. Free for iPhone and iPad, 200+ EVs, no dongle or sign-in needed.">
 <link rel="canonical" href="https://joshtreat.com/treated-ev/">
-<meta name="theme-color" content="#14213D">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="apple-itunes-app" content="app-id=6850316163">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Treated EV: free EV trip planner for iPhone">
+<meta property="og:description" content="Know where to charge before you leave. 200+ EVs, no dongle or sign-in needed.">
+<meta property="og:url" content="https://joshtreat.com/treated-ev/">
+<meta property="og:image" content="https://joshtreat.com/treated-ev/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-ev/img/icon.png" type="image/png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Treated EV: Range Trip Planner","operatingSystem":"iOS, iPadOS, watchOS","applicationCategory":"NavigationApplication","description":"Plans electric car trips with charging stops worked out for your car.","url":"https://joshtreat.com/treated-ev/","installUrl":"https://apps.apple.com/us/app/id6850316163","image":"https://joshtreat.com/treated-ev/img/icon.png","author":{"@type":"Person","name":"Josh Treat"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
-:root { --navy:#14213D; --gold:#D6A740; --ink:#18202B; --slate:#4B5768; --rule:#D8DEE6; --mist:#EEF1F5; }
+:root { --bg:#0B0B0C; --card:#19191B; --line:#2C2C30; --ink:#F5F5F6; --soft:#B4B4BB; --red:#CD2B31; --redtext:#FF7A7F; }
 * { box-sizing:border-box; }
-body { margin:0; background:#fff; color:var(--ink); font-family:-apple-system, "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
-header { background:var(--navy); color:#fff; border-bottom:2px solid var(--gold); }
-.wrap { max-width:44rem; margin:0 auto; padding:0 max(20px, env(safe-area-inset-left,0px)); }
-header .wrap { padding-top:2.2rem; padding-bottom:1.8rem; }
-header p { margin:0; color:#C9D2E0; font-size:.95rem; }
-h1 { margin:.25rem 0 0; font-size:2rem; line-height:1.2; }
-main .wrap { padding-top:1.5rem; padding-bottom:3rem; }
-h2 { font-size:1.2rem; margin:2rem 0 .4rem; color:var(--navy); }
-p, li { color:var(--ink); }
-ul { padding-left:1.2rem; }
-li { margin:.3rem 0; }
-.lead { font-size:1.125rem; background:var(--mist); border-left:3px solid var(--gold); padding:.9rem 1.1rem; border-radius:4px; }
-.small { color:var(--slate); font-size:.95rem; }
-a { color:#22355E; text-underline-offset:3px; }
-footer { border-top:1px solid var(--rule); }
-footer .wrap { padding-top:1rem; padding-bottom:2rem; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 max(22px, env(safe-area-inset-left,0px)); }
+h1 { font-size:clamp(2.3rem, 6.4vw, 4rem); line-height:1.05; letter-spacing:-.025em; margin:1.1rem 0 1rem; text-wrap:balance; }
+h2 { font-size:clamp(1.5rem, 3.4vw, 2.1rem); line-height:1.15; letter-spacing:-.015em; margin:0 0 .7rem; text-wrap:balance; }
+h3 { font-size:1.08rem; margin:0 0 .3rem; }
+p { margin:0 0 1rem; max-width:36rem; color:var(--soft); }
+a { color:var(--redtext); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-radius:6px; }
+.hero { display:grid; grid-template-columns:1.1fr .9fr; gap:3rem; align-items:center; padding-top:3.5rem; padding-bottom:4rem; }
+.icon { width:76px; height:76px; border-radius:17px; display:block; }
+.lead { font-size:1.2rem; color:#D8D8DC; }
+.get { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; padding:.95rem 1.6rem; border-radius:14px; margin-top:.5rem; }
+.get:hover { background:#B72328; }
+.note { font-size:.95rem; margin-top:.9rem; }
+.phone { width:100%; max-width:310px; height:auto; display:block; margin:0 auto; border-radius:30px; border:1px solid var(--line); }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; border-top:1px solid var(--line); padding:4rem 0; }
+.row.flip > :first-child { order:2; }
+.who { border-top:1px solid var(--line); padding:4rem 0; }
+.cols { display:grid; grid-template-columns:repeat(3,1fr); gap:2.2rem; margin-top:1.6rem; }
+.cols p { font-size:1rem; margin:0; }
+.price { border-top:1px solid var(--line); padding:4rem 0; }
+table { width:100%; border-collapse:collapse; margin-top:1rem; }
+th, td { text-align:left; vertical-align:top; padding:.95rem .9rem .95rem 0; border-bottom:1px solid var(--line); }
+th { font-weight:700; white-space:nowrap; }
+td { color:var(--soft); }
+td.cost { color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums; }
+details { border-bottom:1px solid var(--line); padding:.95rem 0; }
+summary { cursor:pointer; font-weight:600; }
+details p { margin:.6rem 0 .2rem; }
+footer { border-top:1px solid var(--line); padding:2rem 0 3rem; }
+footer p { font-size:.95rem; max-width:none; margin:0; }
+@media (max-width:760px) {
+  .hero, .row { grid-template-columns:1fr; gap:2.2rem; }
+  .hero { padding-top:2.4rem; padding-bottom:3rem; }
+  .row, .who, .price { padding:3rem 0; }
+  .row.flip > :first-child { order:0; }
+  .cols { grid-template-columns:1fr; gap:1.5rem; }
+  td.cost { white-space:normal; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+.hero .phone { max-width:430px; }
+.row .wide { max-width:360px; }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <p>Treated EV for iPhone and Apple Watch</p>
-  <h1>Support</h1>
-</div></header>
-<main><div class="wrap">
-<p class="lead">Treated EV plans electric-car road trips: where to charge, how long to stay, and when you'll get there. Email <a href="mailto:jatreat@me.com">jatreat@me.com</a> with any question or problem and you'll hear back from the developer.</p>
+<main>
+<div class="wrap hero">
+  <div>
+    <img class="icon" src="img/icon.png" alt="" width="76" height="76">
+    <h1>Know where to charge before you leave.</h1>
+    <p class="lead">Treated EV plans the whole drive around your car's battery: which chargers, how long at each one, and what you'll have left when you get there.</p>
+    <a class="get" href="https://apps.apple.com/us/app/id6850316163">Get it free on the App Store</a>
+    <p class="note">For iPhone, iPad and Apple Watch. The trip planner is free, with no account to make.</p>
+  </div>
+  <img class="phone" src="img/plan.webp" width="780" height="813" alt="A trip plan in Treated EV: one fast-charge stop at a Tesla Supercharger, with the arrival battery, charging time and cost.">
+</div>
 
-<h2>Getting started</h2>
-<ul>
-<li>Pick your car when the app first opens. Its battery size and charging speed come with it.</li>
-<li>Type where you're going on the Route tab. The app plans the charging stops and the time at each.</li>
-<li>For a live battery reading, plug in an OBD Bluetooth dongle (the OBDLink CX and MX+ work well), or with Live Car sign in with your car's own account.</li>
-</ul>
+<div class="wrap">
+<section class="row flip">
+  <div>
+    <h2>It knows what speed does to your battery</h2>
+    <p>Driving 85 instead of 70 can add a charging stop and get you there later. The app works out the pace that gets you there soonest, and tells you the fastest you can go and still make the next charger.</p>
+    <p>Hills, wind, cold and rain are all in the plan too.</p>
+  </div>
+  <img class="phone wide" src="img/speeds.webp" width="780" height="1000" loading="lazy" alt="Three speeds compared for the same trip, with the drive time, charging stops and cost of each.">
+</section>
 
-<h2>Subscriptions</h2>
-<ul>
-<li><strong>Free:</strong> route planner with charging stops, Cannonball pace, nearby chargers, and a live battery through an OBD dongle.</li>
-<li><strong>Pro:</strong> the Test Lab, charging graphs and trip history.</li>
-<li><strong>Live Car:</strong> sign in with your car's account through Smartcar, no dongle needed. Includes Pro.</li>
-</ul>
-<p>Subscriptions renew until you cancel them in Settings &rsaquo; your name &rsaquo; Subscriptions. To move a subscription to a new phone, open Settings &rsaquo; Treated EV Pro in the app and tap Restore Purchases.</p>
+<section class="row">
+  <div>
+    <h2>No dongle? Just type in the battery %</h2>
+    <p>Type what the dash says and it counts down as you drive. Tap I Plugged It In and it counts up while you charge.</p>
+    <p>If you have a Bluetooth OBD dongle, it can read the battery by itself on many cars.</p>
+  </div>
+  <img class="phone" src="img/charging.webp" width="780" height="1624" loading="lazy" alt="The Car page while plugged in: battery level, estimated range, and when it should reach 80 percent.">
+</section>
 
-<h2>Common questions</h2>
-<p><strong>The battery reading isn't updating.</strong> Make sure the dongle is plugged in and the car is on, then open Settings &rsaquo; Connect OBD Dongle. Only one phone or iPad can hold the dongle at a time.</p>
-<p><strong>A charger was broken or slow.</strong> Open that stop's menu in the plan and choose Never route me here, and the planner will steer around it.</p>
-<p><strong>Directions.</strong> Tap Start and the trip, with its charging stops, opens in Apple Maps.</p>
+<section class="who">
+  <h2>Who it's for</h2>
+  <div class="cols">
+    <div><h3>You're renting an EV</h3><p>Pick the car from the list, type in the battery %, and see where to charge before you leave the lot.</p></div>
+    <div><h3>You're new to electric</h3><p>Turn on Simple Mode and it hides everything but the answer: where to stop, for how long, and when to leave.</p></div>
+    <div><h3>You drive a lot</h3><p>I built it during a campaign in the Midwest, on 450 to 500 mile days in an Audi e-tron S. That's still what it's best at.</p></div>
+  </div>
+</section>
 
-<h2>Privacy</h2>
-<p>See the <a href="/treated-ev/privacy/">privacy policy</a>.</p>
-</div></main>
-<footer><div class="wrap"><p class="small">&copy; 2026 Josh Treat · <a href="/">joshtreat.com</a></p></div></footer>
+<section class="price" id="pricing">
+  <h2>What it costs</h2>
+  <table>
+    <tr><th scope="row">Free</th><td class="cost">$0</td><td>Trip planner with charging stops, best pace, chargers near you, battery by dongle or typed in.</td></tr>
+    <tr><th scope="row">Pro</th><td class="cost">$2.99 a month or $24.99 a year</td><td>Compare speeds, charging graphs, trip history and the Test Lab. The yearly plan starts with 7 days free.</td></tr>
+    <tr><th scope="row">Live Car</th><td class="cost">$5.99 a month</td><td>Signs in with your car's own account and reads the battery without a dongle. Includes Pro.</td></tr>
+  </table>
+</section>
+
+<section class="price" id="support">
+  <h2>Support</h2>
+  <p>Email <a href="mailto:jatreat@me.com">jatreat@me.com</a> with any question or problem. It's just me working on it, so you'll hear back from the person who built it.</p>
+  <details><summary>Which cars work?</summary><p>More than 200 EVs are built in with their battery size, range and charging speed. If yours isn't listed you can add it by hand. Gas and diesel cars work too, with fuel stops instead of chargers.</p></details>
+  <details><summary>Which dongle should I get?</summary><p>You don't need one. If you want live readings, the OBDLink CX and MX+ work well. Not every car shares its battery level this way, and Teslas don't have a standard port for one.</p></details>
+  <details><summary>The battery reading isn't updating</summary><p>Make sure the dongle is plugged in and the car is on, then open Settings and tap Connect OBD Dongle. Only one phone or iPad can hold the dongle at a time.</p></details>
+  <details><summary>A charger was broken or slow</summary><p>Open that stop's menu in the plan and choose Never route me here. The planner will go around it from then on.</p></details>
+  <details><summary>How do I cancel or move a subscription?</summary><p>Subscriptions renew until you cancel them in iPhone Settings, under your name, then Subscriptions. On a new phone, open Settings in the app, then Treated EV Pro, and tap Restore Purchases.</p></details>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><p>&copy; 2026 Josh Treat · <a href="/treated-ev/privacy/">Privacy policy</a> · <a href="/">joshtreat.com</a></p></div></footer>
 </body>
 </html>
