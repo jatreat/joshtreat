@@ -160,6 +160,17 @@ html.js .race.in .row.them .fill { transition-delay: .15s; }
 .tools { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; padding: 0; margin: .5rem 0 0; }
 .tools li { background: var(--white); border: 1px solid var(--rule); padding: .25rem .6rem; border-radius: 2px; font-size: .9rem; font-weight: 500; color: var(--navy); }
 
+/* Apps: one lead app on navy, the rest as cards */
+.app-lead { display: grid; gap: 2rem 3.5rem; background: var(--navy); color: var(--white); border-top: 4px solid var(--gold); padding: 2rem 1.5rem 0; margin-bottom: 1.5rem; overflow: hidden; }
+.app-lead .name { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.1rem; }
+.app-lead .name img { width: 4rem; height: 4rem; border-radius: 22.5%; flex: 0 0 auto; }
+.app-lead h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); line-height: 1.15; margin: 0; }
+.app-lead .kind { margin: .2rem 0 0; color: #C9D2E0; font-size: .95rem; }
+.app-lead .body p { margin: 0 0 1rem; color: #E6EAF1; max-width: 34rem; }
+.app-lead .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.5rem; }
+.app-lead .shot { display: block; width: min(100%, 16rem); height: 21rem; margin: 0 auto; object-fit: cover; object-position: top; border: 6px solid #05070C; border-bottom: 0; border-radius: 2rem 2rem 0 0; }
+@media (min-width: 56rem) { .app-lead { grid-template-columns: minmax(0, 1fr) 18rem; padding: 3rem 3.5rem 0 3rem; } .app-lead .body { padding-bottom: 3rem; align-self: center; } .app-lead .shot { width: 18rem; height: 27rem; } }
+
 /* Projects */
 .projects { display: grid; gap: 1.5rem; }
 @media (min-width: 48rem) { .projects { grid-template-columns: 1fr 1fr; } }
@@ -202,6 +213,7 @@ footer a { color: #C9D2E0; }
 <nav aria-label="Sections">
 <a href="#results">Results</a>
 <a href="#about">About</a>
+<a href="#apps">Apps</a>
 <a href="#experience">Experience</a>
 <a href="#contact">Contact</a>
 <a class="cta" href="Joshua_A_Treat_Resume.pdf">Resume</a>
@@ -268,7 +280,7 @@ footer a { color: #C9D2E0; }
 <div class="prose">
 <p>I have run state and federal campaigns since 2013: U.S. House, U.S. Senate and governor's races, from a first field job in Iowa to managing a $2.6 million congressional campaign and advising a statewide one.</p>
 <p>The work is the same at every level. Set the targets, build the program that reaches the voters who decide the race, hire people who can execute it, and keep the plan honest week by week. Most of what I know is about turnout and persuasion in close races, delegate and convention strategy, and building a campaign from nothing.</p>
-<p>Lately that has included producing short-form video and interactive web content, and building <a href="https://jatreat.github.io/votes-to-win/">Votes to Win</a>, a campaign-planning web app for first-time candidates. I grew up acting and once planned to study film, which still shows in how I think about a message. When I'm not on a campaign I'm in Maine, where my family has been since the 1750s.</p>
+<p>Lately that has included producing short-form video and interactive web content, and building two apps: <a href="/treated-ev/">Treated EV</a>, a trip planner for electric cars, and <a href="https://jatreat.github.io/votes-to-win/">Votes to Win</a>, a campaign-planning tool for first-time candidates. I grew up acting and once planned to study film, which still shows in how I think about a message. When I'm not on a campaign I'm in Maine, where my family has been since the 1750s.</p>
 </div>
 <dl class="facts">
 <div><dt>Campaigns since</dt><dd>2013</dd></div>
@@ -280,34 +292,17 @@ footer a { color: #C9D2E0; }
 </div>
 </div></section>
 
-<section id="experience"><div class="wrap">
-<div class="sec-head"><h2>Experience</h2></div>
-<ol class="jobs" reversed>
-<li><span class="when">2025 – now</span><div><h3>Senior Advisor</h3><p class="org">Lahn for Governor, Iowa</p><p class="what">Strategy, targets and weekly plans for a first-time candidate building a statewide campaign from zero; won a five-way primary over a sitting congressman, and now directing general-election strategy and voter targeting.</p></div></li>
-<li><span class="when">2023 – 2025</span><div><h3>Between campaigns</h3><p class="org">Pine Island Camp, Maine</p><p class="what">Fundraising, donor relations and the donor database for a nonprofit summer camp, with a seasonal staff of 40.</p></div></li>
-<li><span class="when">2022</span><div><h3>Campaign Manager</h3><p class="org">Iowans for Zach Nunn, IA-03, U.S. House</p><p class="what">Built and ran a $2.6 million campaign that unseated a two-term incumbent by 2,066 votes, with a turnout model and field program that ran up margins in 20 of 21 counties.</p></div></li>
-<li><span class="when">2017 – 2021</span><div><h3>Campaign Manager and Political Director</h3><p class="org">Massachusetts Red Grassroots Action and John Kingston for U.S. Senate, Boston</p><p class="what">Managed regional field directors statewide for Gov. Baker’s 2018 re-election; designed the delegate strategy that put Kingston on the Senate primary ballot; built a field data system the state party later adopted.</p></div></li>
-<li><span class="when">2016 – 2017</span><div><h3>Campaign Manager, then District Director</h3><p class="org">Claudia Tenney for Congress, NY-22</p><p class="what">Ran a five-point win with eight staff and forty interns across seven county offices, then ran the district office.</p></div></li>
-<li><span class="when">2013 – 2014</span><div><h3>Earlier campaigns</h3><p class="org">Iowa and Washington, D.C.</p><p class="what">Political Director, Young for Iowa (IA-03); Deputy Campaign Manager, Schultz for Iowa; intern at FP1 Strategies in Washington.</p></div></li>
-</ol>
-</div></section>
-
-<section id="skills" class="alt"><div class="wrap">
-<div class="sec-head"><h2>What I bring</h2></div>
-<dl class="skills">
-<div><dt>Campaign strategy</dt><dd>State and federal campaign management, voter targeting and turnout modeling, delegate and convention strategy, weekly goals and reporting.</dd></div>
-<div><dt>Public affairs and advocacy</dt><dd>Grassroots organizing, coalitions with party and community partners, paid, earned and social media, press relations, event production.</dd></div>
-<div><dt>Fundraising and content</dt><dd>Candidate and PAC fundraising events, major donors, small-dollar online programs; short-form video, interactive web content and games.</dd></div>
-<div><dt>Leadership</dt><dd>Staffs of 5 to 40+, budgets up to $2.6 million, vendor management, public speaking.</dd></div>
-<div><dt>Data and tools</dt><dd>
-<ul class="tools">
-<li>i360</li><li>GOP Data Center</li><li>NationBuilder</li><li>WinRed</li><li>Anedot</li><li>Advantage</li><li>Mailchimp</li><li>Constant Contact</li><li>Microsoft Office</li><li>Google Workspace</li><li>AI tools</li>
-</ul></dd></div>
-</dl>
-</div></section>
-
-<section id="projects"><div class="wrap">
-<div class="sec-head"><h2>Projects</h2></div>
+<section id="apps"><div class="wrap">
+<div class="sec-head"><h2>Apps and projects</h2></div>
+<article class="app-lead">
+<div class="body">
+<div class="name"><img src="img/treated-icon.webp" alt="" width="144" height="144" loading="lazy"><div><h3>Treated EV</h3><p class="kind">Free for iPhone, iPad and Apple Watch</p></div></div>
+<p>An electric-car trip planner that works out the whole drive around the battery: which chargers to stop at, how long to stay, and what will be left on arrival.</p>
+<p>I built it during a campaign in the Midwest, on 450 to 500 mile days in an electric car. It has been on the App Store since December 2026.</p>
+<div class="actions"><a class="btn btn-gold" href="https://apps.apple.com/us/app/id6850316163">Get it on the App Store</a><a class="btn btn-line" href="/treated-ev/">See how it works</a></div>
+</div>
+<img class="shot" src="img/treated-route.webp" width="640" height="1391" loading="lazy" alt="Treated EV on an iPhone, showing a 439-mile drive to Washington, DC with its charging stop and 28% battery on arrival">
+</article>
 <div class="projects">
 <a class="project" href="https://jatreat.github.io/votes-to-win/">
 <h3>Votes to Win</h3>
@@ -321,6 +316,33 @@ footer a { color: #C9D2E0; }
 </a>
 </div>
 </div></section>
+
+<section id="experience" class="alt"><div class="wrap">
+<div class="sec-head"><h2>Experience</h2></div>
+<ol class="jobs" reversed>
+<li><span class="when">2025 – now</span><div><h3>Senior Advisor</h3><p class="org">Lahn for Governor, Iowa</p><p class="what">Strategy, targets and weekly plans for a first-time candidate building a statewide campaign from zero; won a five-way primary over a sitting congressman, and now directing general-election strategy and voter targeting.</p></div></li>
+<li><span class="when">2023 – 2025</span><div><h3>Between campaigns</h3><p class="org">Pine Island Camp, Maine</p><p class="what">Fundraising, donor relations and the donor database for a nonprofit summer camp, with a seasonal staff of 40.</p></div></li>
+<li><span class="when">2022</span><div><h3>Campaign Manager</h3><p class="org">Iowans for Zach Nunn, IA-03, U.S. House</p><p class="what">Built and ran a $2.6 million campaign that unseated a two-term incumbent by 2,066 votes, with a turnout model and field program that ran up margins in 20 of 21 counties.</p></div></li>
+<li><span class="when">2017 – 2021</span><div><h3>Campaign Manager and Political Director</h3><p class="org">Massachusetts Red Grassroots Action and John Kingston for U.S. Senate, Boston</p><p class="what">Managed regional field directors statewide for Gov. Baker’s 2018 re-election; designed the delegate strategy that put Kingston on the Senate primary ballot; built a field data system the state party later adopted.</p></div></li>
+<li><span class="when">2016 – 2017</span><div><h3>Campaign Manager, then District Director</h3><p class="org">Claudia Tenney for Congress, NY-22</p><p class="what">Ran a five-point win with eight staff and forty interns across seven county offices, then ran the district office.</p></div></li>
+<li><span class="when">2013 – 2014</span><div><h3>Earlier campaigns</h3><p class="org">Iowa and Washington, D.C.</p><p class="what">Political Director, Young for Iowa (IA-03); Deputy Campaign Manager, Schultz for Iowa; intern at FP1 Strategies in Washington.</p></div></li>
+</ol>
+</div></section>
+
+<section id="skills"><div class="wrap">
+<div class="sec-head"><h2>What I bring</h2></div>
+<dl class="skills">
+<div><dt>Campaign strategy</dt><dd>State and federal campaign management, voter targeting and turnout modeling, delegate and convention strategy, weekly goals and reporting.</dd></div>
+<div><dt>Public affairs and advocacy</dt><dd>Grassroots organizing, coalitions with party and community partners, paid, earned and social media, press relations, event production.</dd></div>
+<div><dt>Fundraising and content</dt><dd>Candidate and PAC fundraising events, major donors, small-dollar online programs; short-form video, interactive web content and games.</dd></div>
+<div><dt>Leadership</dt><dd>Staffs of 5 to 40+, budgets up to $2.6 million, vendor management, public speaking.</dd></div>
+<div><dt>Data and tools</dt><dd>
+<ul class="tools">
+<li>i360</li><li>GOP Data Center</li><li>NationBuilder</li><li>WinRed</li><li>Anedot</li><li>Advantage</li><li>Mailchimp</li><li>Constant Contact</li><li>Microsoft Office</li><li>Google Workspace</li><li>AI tools</li>
+</ul></dd></div>
+</dl>
+</div></section>
+
 </main>
 
 <section id="contact" class="contact">
