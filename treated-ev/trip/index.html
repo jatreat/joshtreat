@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A trip to plan in Treated EV</title>
+<meta name="description" content="Open this trip in Treated EV and plan the charging stops for your own car.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plan this trip for your own car">
+<meta property="og:description" content="Treated EV works out the charging stops for your car. Free for iPhone and iPad.">
+<meta property="og:image" content="https://joshtreat.com/treated-ev/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-ev/img/icon.png" type="image/png">
+<style>
+:root { --bg:#0B0B0C; --card:#19191B; --line:#2C2C30; --ink:#F5F5F6; --soft:#B4B4BB; --red:#CD2B31; --redtext:#FF7A7F; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.55; -webkit-font-smoothing:antialiased; }
+main { max-width:30rem; margin:0 auto; padding:2.6rem 22px 3rem; }
+.icon { width:64px; height:64px; border-radius:15px; display:block; }
+h1 { font-size:clamp(1.9rem, 8vw, 2.5rem); line-height:1.1; letter-spacing:-.02em; margin:1.2rem 0 .8rem; text-wrap:balance; overflow-wrap:anywhere; }
+p { margin:0 0 1rem; color:var(--soft); }
+ol { list-style:none; margin:1.4rem 0; padding:0; }
+li { position:relative; padding:0 0 1.1rem 2rem; font-weight:600; overflow-wrap:anywhere; }
+li::before { content:""; position:absolute; left:.35rem; top:.42rem; width:.75rem; height:.75rem; border-radius:50%; background:var(--red); }
+li:not(:last-child)::after { content:""; position:absolute; left:.66rem; top:1.3rem; bottom:-.3rem; width:.13rem; background:var(--line); }
+a { color:var(--redtext); text-underline-offset:3px; }
+a:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-radius:6px; }
+.b { display:block; text-align:center; font-weight:700; text-decoration:none; padding:1rem; border-radius:14px; margin:.8rem 0; }
+.go { background:var(--red); color:#fff; } .get { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+.small { font-size:.92rem; margin-top:1.4rem; }
+[hidden] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="/treated-ev/img/icon.png" alt="" width="64" height="64">
+  <h1 id="t">Plan a trip for your own car</h1>
+  <p id="lead">Treated EV works out where to charge, how long to stay and what you'll have left when you get there.</p>
+  <ol id="stops" hidden></ol>
+  <a class="b go" id="open" hidden>Open in Treated EV</a>
+  <a class="b get" href="https://apps.apple.com/us/app/id6850316163">Get it free on the App Store</a>
+  <p class="small" id="how" hidden>New to it? Get the app, pick your car, then come back here and tap Open in Treated EV. It's for iPhone and iPad.</p>
+  <p class="small"><a href="/treated-ev/">More about the app</a></p>
+</main>
+<script>
+(function () {
+  // The trip is after the #, which browsers don't send to the website.
+  var raw = location.hash.slice(1);
+  if (raw.indexOf('p=') !== 0 || raw.length > 4000) return;
+  var parts = raw.slice(2).split(';'), names = [];
+  if (parts.length < 1 || parts.length > 10) return;
+  for (var i = 0; i < parts.length; i++) {
+    var m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?),([A-Za-z0-9%_-]+)$/.exec(parts[i]);
+    if (!m) return;
+    try { names.push(decodeURIComponent(m[3]).slice(0, 60)); } catch (e) { return; }
+  }
+  var last = names[names.length - 1];
+  document.getElementById('t').textContent = 'A trip to ' + last;
+  document.getElementById('lead').textContent = 'Someone planned this drive in Treated EV. Open it to see where your car would charge, for how long, and what you\'d have left when you get there.';
+  if (names.length > 1) {
+    var ol = document.getElementById('stops');
+    names.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; ol.appendChild(li); });
+    ol.hidden = false;
+  }
+  var open = document.getElementById('open');
+  open.href = 'treatedbattery://trip?' + raw;
+  open.hidden = false; document.getElementById('how').hidden = false;
+})();
+</script>
+</body>
+</html>
