@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EV battery check: is it the cold or your battery?</title>
+<meta name="description" content="Type your EV's battery % and range and see how much the weather is taking and whether the range looks right for the car's age. Works for a used EV too. Free, nothing to install.">
+<link rel="canonical" href="https://joshtreat.com/treated-ev/battery-check/">
+<meta name="apple-itunes-app" content="app-id=6850316163">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Is it the cold or your battery?">
+<meta property="og:description" content="Two numbers off your EV's dash and you'll know if the range looks right. Free, nothing to install.">
+<meta property="og:url" content="https://joshtreat.com/treated-ev/battery-check/">
+<meta property="og:image" content="https://joshtreat.com/treated-ev/battery-check/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-ev/img/icon.png" type="image/png">
+<style>
+:root { --bg:#0B0B0C; --card:#19191B; --line:#2C2C30; --ink:#F5F5F6; --soft:#B4B4BB; --red:#CD2B31; --redtext:#FF7A7F; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 max(22px, env(safe-area-inset-left,0px)); }
+h1 { font-size:clamp(2.3rem, 6.4vw, 4rem); line-height:1.05; letter-spacing:-.025em; margin:1.1rem 0 1rem; text-wrap:balance; }
+h2 { font-size:clamp(1.5rem, 3.4vw, 2.1rem); line-height:1.15; letter-spacing:-.015em; margin:0 0 .7rem; text-wrap:balance; }
+h3 { font-size:1.08rem; margin:0 0 .3rem; }
+p { margin:0 0 1rem; max-width:36rem; color:var(--soft); }
+a { color:var(--redtext); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-radius:6px; }
+
+.top { padding-top:2.4rem; max-width:44rem; }
+h1 { font-size:clamp(2.1rem, 6vw, 3.2rem); }
+.lead { font-size:1.15rem; color:#D8D8DC; }
+form, .result { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:1.4rem; margin:1.6rem 0; }
+.f { margin-bottom:1.15rem; }
+label, legend { display:block; font-weight:600; margin-bottom:.4rem; padding:0; }
+fieldset { border:0; margin:0 0 1.2rem; padding:0; }
+.seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#0F0F11; border:1px solid var(--line); border-radius:14px; padding:5px; }
+.seg label { margin:0; text-align:center; border-radius:10px; padding:.65rem .4rem; cursor:pointer; color:var(--soft); }
+.seg input { position:absolute; opacity:0; width:1px; height:1px; }
+.seg label:has(input:checked) { background:#303036; color:var(--ink); }
+.seg label:has(input:focus-visible) { outline:3px solid var(--redtext); outline-offset:2px; }
+input[type=text], select { width:100%; font:inherit; font-size:1.0625rem; color:var(--ink); background:#0F0F11; border:1px solid #6A6A73; border-radius:12px; padding:.8rem .9rem; min-height:50px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline:3px solid var(--redtext); outline-offset:2px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.unit { display:grid; grid-template-columns:1fr 5.6rem; gap:.5rem; }
+.unit.p { grid-template-columns:1fr auto; }
+.unit > span { align-self:center; color:var(--soft); }
+.hint { font-size:.93rem; margin:.45rem 0 0; }
+.list { list-style:none; margin:.5rem 0 0; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.list button { width:100%; min-height:46px; text-align:left; font:inherit; color:var(--ink); background:#0F0F11; border:0; border-bottom:1px solid var(--line); padding:.7rem .9rem; cursor:pointer; }
+.list li:last-child button { border-bottom:0; }
+.list button:hover { background:#222226; }
+.result h2 { margin-bottom:.5rem; }
+.result dl { margin:1rem 0; }
+.result dl div { display:flex; justify-content:space-between; gap:1rem; padding:.7rem 0; border-top:1px solid var(--line); }
+dt { color:var(--soft); } dd { margin:0; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.good { color:#5FD38A; } .warn { color:#FFC04D; }
+.get { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; padding:.95rem 1.5rem; border-radius:14px; }
+.get:hover { background:#B72328; }
+.app { border-top:1px solid var(--line); margin-top:1.2rem; padding-top:1.3rem; }
+.app p { margin-bottom:.9rem; }
+.more { border-top:1px solid var(--line); padding:2.6rem 0; }
+.more ul { color:var(--soft); padding-left:1.2rem; margin:0 0 1rem; max-width:36rem; }
+.more li { margin-bottom:.5rem; }
+footer { border-top:1px solid var(--line); padding:2rem 0 3rem; }
+footer p { font-size:.95rem; max-width:none; margin:0; }
+@media (max-width:560px) { .two { grid-template-columns:1fr; gap:0; } form, .result { padding:1.15rem; } .get { display:block; text-align:center; } }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main class="wrap top">
+  <h1>Is it the cold or your battery?</h1>
+  <p class="lead">Type two numbers off the dash and see if your EV's range looks right for its age and the weather. Nothing to install, and nothing you type leaves this page.</p>
+
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>Which car is it?</legend>
+      <div class="seg">
+        <label><input type="radio" name="who" value="mine" checked>One I drive</label>
+        <label><input type="radio" name="who" value="used">One I may buy</label>
+      </div>
+    </fieldset>
+    <div class="f">
+      <label for="car">Car</label>
+      <input type="text" id="car" placeholder="Try 2023 EV6 or ID.3" autocapitalize="off" spellcheck="false">
+      <ul class="list" id="list" hidden></ul>
+      <p class="hint" id="some" hidden>There are more. Add the year or trim to narrow it down.</p>
+      <p class="hint" id="none" hidden>No match. Try just the model, like "Ioniq".</p>
+    </div>
+    <div class="f" id="yearbox" hidden>
+      <label for="year">Year</label>
+      <select id="year"></select>
+    </div>
+    <div class="two">
+      <div class="f"><label for="pct">Battery</label><div class="unit p"><input type="text" inputmode="decimal" id="pct" placeholder="80"><span>%</span></div></div>
+      <div class="f"><label for="range">Range shown</label><div class="unit"><input type="text" inputmode="decimal" id="range"><select id="du" aria-label="Distance unit"><option value="mi">mi</option><option value="km">km</option></select></div></div>
+    </div>
+    <div class="f" style="margin-bottom:0">
+      <label for="temp">Outside the last few days</label>
+      <div class="unit"><input type="text" inputmode="text" id="temp"><select id="tu" aria-label="Temperature unit"><option value="F">°F</option><option value="C">°C</option></select></div>
+      <p class="hint">Best with the battery at 80% or more. The dash goes by recent driving, so use how it's been lately, not just right now.</p>
+    </div>
+  </form>
+
+  <section class="result" id="result" aria-live="polite" hidden></section>
+
+  <section class="more">
+    <h2>How it works</h2>
+    <p>It takes the range on your dash up to a full charge, takes out what the weather is likely costing, and compares that with the car when it was new.</p>
+    <ul>
+      <li><strong>Weather:</strong> it figures an EV keeps about 92% of its range at 50°F (10°C), 80% at freezing and 72% at 10°F (−12°C). Short trips from cold can lose a lot more.</li>
+      <li><strong>Age:</strong> it expects a car to lose roughly 1 to 2% a year after a small drop at the start.</li>
+      <li><strong>When new:</strong> the EPA rating. For cars never sold in the US, a real-world estimate, mostly from EV Database.</li>
+    </ul>
+    <p>This is a rough check, not a battery test. Fast driving, hills and low tires all bring the number down. If you're buying the car, ask for a battery health report.</p>
+  </section>
+</main>
+<footer><div class="wrap"><p>&copy; 2026 Josh Treat · <a href="/treated-ev/">Treated EV</a> · <a href="/treated-ev/privacy/">Privacy policy</a></p></div></footer>
+<script>
+const CARS=[["2024–26 Acura ZDX AWD",304,0],["2026–27 Audi A6 Sportback e-tron",348,0],["2026–27 Audi A6 Sportback e-tron quattro",327,0],["2025 Audi A6 Sportback e-tron quattro ultra",377,0],["2025 Audi A6 Sportback e-tron ultra",392,0],["2020–22 Audi e-tron 50 quattro",166,1],["2019–20 Audi e-tron 55 quattro",204,1],["2021–22 Audi e-tron 55 quattro",222,1],["2022 Audi e-tron GT",238,0],["2023 Audi e-tron GT",238,0],["2024 Audi e-tron GT",249,0],["2019 Audi e-tron quattro",204,0],["2021 Audi e-tron quattro",222,0],["2022 Audi e-tron quattro",222,0],["2022 Audi e-tron S",208,0],["2021–22 Audi e-tron S Sportback",212,1],["2020–22 Audi e-tron Sportback",218,0],["2020–22 Audi e-tron Sportback 50 quattro",163,1],["2020–22 Audi e-tron Sportback 55 quattro",218,1],["2024 Audi Q4 40 e-tron",265,0],["2025–26 Audi Q4 45 e-tron",288,0],["2022–23 Audi Q4 50 e-tron",241,0],["2024 Audi Q4 50 e-tron",236,0],["2025–26 Audi Q4 55 e-tron",258,0],["2025 Audi Q6 e-tron (20-inch wheels)",298,0],["2025 Audi Q6 e-tron quattro",307,0],["2027 Audi Q6 e-tron quattro",325,0],["2025 Audi Q6 e-tron quattro (20-inch wheels)",295,0],["2027 Audi Q6 e-tron quattro (20-inch wheels)",301,0],["2025 Audi Q6 e-tron ultra",321,0],["2025 Audi Q6 Sportback e-tron quattro",319,0],["2025 Audi Q6 Sportback e-tron quattro (20-inch wheels)",305,0],["2023–24 Audi Q8 50 e-tron",239,1],["2023–24 Audi Q8 55 e-tron",285,1],["2024 Audi Q8 e-tron",285,0],["2023–24 Audi Q8 Sportback 50 e-tron",248,1],["2023–24 Audi Q8 Sportback 55 e-tron",296,1],["2022 Audi RS e-tron GT",232,0],["2023 Audi RS e-tron GT",232,0],["2024 Audi RS e-tron GT",249,0],["2025–26 Audi S e-tron GT",300,0],["2025 Audi S6 Sportback e-tron",324,0],["2025 Audi SQ6 e-tron",275,0],["2027 Audi SQ6 e-tron",285,0],["2025 Audi SQ6 Sportback e-tron",283,0],["2024 Audi SQ8 e-tron",253,0],["2023–24 BMW i4 eDrive35",276,0],["2022–24 BMW i4 eDrive40",301,0],["2025–26 BMW i4 eDrive40",333,0],["2022–24 BMW i4 M50",269,0],["2024 BMW i4 xDrive40",307,0],["2025–26 BMW i4 xDrive40",287,0],["2024–26 BMW i5 eDrive40",310,0],["2024–26 BMW i5 M60",277,0],["2024–26 BMW i5 xDrive40",278,0],["2024–26 BMW i7 xDrive60",311,0],["2022–24 BMW iX M60",296,0],["2026 BMW iX xDrive45",312,0],["2022 BMW iX xDrive50",324,0],["2023–24 BMW iX xDrive50",307,0],["2026 BMW iX xDrive60",364,0],["2024 Cadillac Lyriq AWD",307,0],["2025–26 Cadillac Lyriq AWD",303,0],["2024 Cadillac Lyriq RWD",314,0],["2025–26 Cadillac Lyriq RWD",326,0],["2025–26 Cadillac Lyriq-V",285,0],["2025–26 Cadillac Optiq AWD",303,0],["2026 Cadillac Optiq RWD",317,0],["2026 Cadillac Vistiq",305,0],["2024 Chevrolet Blazer EV AWD",279,0],["2025–26 Chevrolet Blazer EV AWD",283,0],["2025–26 Chevrolet Blazer EV FWD",312,0],["2024 Chevrolet Blazer EV RS RWD",324,0],["2025–26 Chevrolet Blazer EV SS",302,0],["2022–23 Chevrolet Bolt EUV",247,0],["2017–19 Chevrolet Bolt EV",238,0],["2020–23 Chevrolet Bolt EV",259,0],["2025–26 Chevrolet Equinox EV AWD",307,0],["2024 Chevrolet Equinox EV FWD",319,0],["2025–26 Chevrolet Equinox EV FWD",319,0],["2025–26 Chevrolet Silverado EV Extended Range",410,0],["2025–26 Chevrolet Silverado EV Max Range",493,0],["2025–26 Chevrolet Silverado EV Standard Range",283,0],["2014–16 Chevrolet Spark EV",82,0],["2022–24 Cupra Born (58 kWh)",215,1],["2024–26 Cupra Born (59 kWh)",225,1],["2022–26 Cupra Born (77 kWh)",280,1],["2024–26 Fiat 500e",149,0],["2022–24 Ford F-150 Lightning Extended Range",320,0],["2022 Ford F-150 Lightning Standard Range",230,0],["2023–24 Ford F-150 Lightning Standard Range",240,0],["2021 Ford Mustang Mach-E Extended Range AWD",270,0],["2022 Ford Mustang Mach-E Extended Range AWD",277,0],["2023–24 Ford Mustang Mach-E Extended Range AWD",290,0],["2025–26 Ford Mustang Mach-E Extended Range AWD",300,0],["2021 Ford Mustang Mach-E Extended Range RWD",300,0],["2022 Ford Mustang Mach-E Extended Range RWD",303,0],["2023–24 Ford Mustang Mach-E Extended Range RWD",310,0],["2025–26 Ford Mustang Mach-E Extended Range RWD",320,0],["2021–24 Ford Mustang Mach-E GT",270,0],["2025–26 Ford Mustang Mach-E GT",280,0],["2021 Ford Mustang Mach-E Standard Range AWD",211,0],["2022 Ford Mustang Mach-E Standard Range AWD",224,0],["2023–24 Ford Mustang Mach-E Standard Range AWD",226,0],["2025–26 Ford Mustang Mach-E Standard Range AWD",240,0],["2021 Ford Mustang Mach-E Standard Range RWD",230,0],["2022 Ford Mustang Mach-E Standard Range RWD",247,0],["2023–24 Ford Mustang Mach-E Standard Range RWD",250,0],["2025–26 Ford Mustang Mach-E Standard Range RWD",260,0],["2023–24 Genesis Electrified G80",282,0],["2023–24 Genesis Electrified GV70",236,0],["2026 Genesis Electrified GV70 AWD",263,0],["2023–24 Genesis GV60 Advanced",248,0],["2026 Genesis GV60 AWD",282,0],["2023–24 Genesis GV60 Performance",235,0],["2026 Genesis GV60 RWD",306,0],["2025–26 GMC Sierra EV Extended Range",410,0],["2025–26 GMC Sierra EV Standard Range",283,0],["2024 Honda Prologue AWD",281,0],["2025–26 Honda Prologue AWD",294,0],["2024 Honda Prologue FWD",296,0],["2025–26 Honda Prologue FWD",308,0],["2025–26 Hyundai Ioniq 5 Limited AWD",269,0],["2022 Hyundai Ioniq 5 Long Range AWD",256,0],["2023–24 Hyundai Ioniq 5 Long Range AWD",260,0],["2025–26 Hyundai Ioniq 5 Long Range AWD",290,0],["2022–24 Hyundai Ioniq 5 Long Range RWD",303,0],["2025–26 Hyundai Ioniq 5 Long Range RWD",318,0],["2025–26 Hyundai Ioniq 5 N",221,0],["2022–24 Hyundai Ioniq 5 Standard Range",220,0],["2025–26 Hyundai Ioniq 5 Standard Range",245,0],["2025–26 Hyundai Ioniq 5 XRT",259,0],["2025 Hyundai Ioniq 6 Long Range RWD",342,0],["2023–24 Hyundai Ioniq 6 SE AWD",316,0],["2023–24 Hyundai Ioniq 6 SE RWD",361,0],["2023–24 Hyundai Ioniq 6 SEL/Limited AWD",270,0],["2023–24 Hyundai Ioniq 6 SEL/Limited RWD",305,0],["2026 Hyundai Ioniq 9 AWD",320,0],["2026 Hyundai Ioniq 9 Performance AWD",311,0],["2026 Hyundai Ioniq 9 RWD",335,0],["2019–23 Hyundai Kona Electric",258,0],["2024 Hyundai Kona Electric SEL/Limited",261,0],["2019–20 Jaguar I-PACE",234,0],["2025–26 Jeep Wagoneer S",294,0],["2024–26 Kia EV3 Long Range",280,1],["2024 Kia EV6 GT",218,0],["2023–24 Kia EV6 GT-Line AWD",252,0],["2025–26 Kia EV6 GT-Line AWD",270,0],["2022 Kia EV6 Long Range AWD",274,0],["2025–26 Kia EV6 Long Range AWD",295,0],["2022–24 Kia EV6 Long Range RWD",310,0],["2025–26 Kia EV6 Long Range RWD",319,0],["2022–24 Kia EV6 Standard Range",232,0],["2025–26 Kia EV6 Standard Range",237,0],["2023–24 Kia EV6 Wind AWD",282,0],["2024 Kia EV9 GT-Line",270,0],["2025–26 Kia EV9 GT-Line",280,0],["2024 Kia EV9 Light Long Range RWD",304,0],["2024 Kia EV9 Light Standard Range",230,0],["2025–26 Kia EV9 Long Range RWD",305,0],["2025–26 Kia EV9 Standard Range",230,0],["2024 Kia EV9 Wind/Land AWD",280,0],["2025–26 Kia EV9 Wind/Land AWD",283,0],["2019–22 Kia Niro EV",239,0],["2023–24 Kia Niro EV",253,0],["2025–26 Kia Niro EV",253,0],["2026 Lexus RZ 350e",301,0],["2026 Lexus RZ 450e AWD",264,0],["2024–26 Lucid Air Grand Touring",512,0],["2024–26 Lucid Air Pure",420,0],["2024–26 Lucid Air Touring",406,0],["2025–26 Lucid Gravity Grand Touring",450,0],["2026 Lucid Gravity Touring",337,0],["2023–24 Mercedes-Benz EQB 300",232,0],["2023 Mercedes-Benz EQE 350+",305,0],["2023 Mercedes-Benz EQS 450 4MATIC",340,0],["2024 Mercedes-Benz EQS 450 4MATIC",345,0],["2025 Mercedes-Benz EQS 450 4MATIC",367,0],["2022 Mercedes-Benz EQS 450+",350,0],["2023 Mercedes-Benz EQS 450+",350,0],["2024 Mercedes-Benz EQS 450+",352,0],["2025 Mercedes-Benz EQS 450+",390,0],["2022–23 Mercedes-Benz EQS 580 4MATIC",340,0],["2024 Mercedes-Benz EQS 580 4MATIC",345,0],["2025 Mercedes-Benz EQS 580 4MATIC",371,0],["2023 Mercedes-Benz EQS SUV 450 4MATIC",285,0],["2024 Mercedes-Benz EQS SUV 450 4MATIC",330,0],["2025 Mercedes-Benz EQS SUV 450 4MATIC",312,0],["2023 Mercedes-Benz EQS SUV 450+",305,0],["2024 Mercedes-Benz EQS SUV 450+",339,0],["2025 Mercedes-Benz EQS SUV 450+",323,0],["2023 Mercedes-Benz EQS SUV 580 4MATIC",285,0],["2024 Mercedes-Benz EQS SUV 580 4MATIC",330,0],["2025 Mercedes-Benz EQS SUV 580 4MATIC",317,0],["2023–25 MG MG4 Extended Range (77 kWh)",260,1],["2022–25 MG MG4 Long Range (64 kWh)",220,1],["2022–25 MG MG4 Standard Range (51 kWh)",185,1],["2020–25 MG MG5 Long Range",205,1],["2021–25 MG ZS EV Long Range",225,1],["2025–26 Mini Countryman SE ALL4",212,0],["2023–24 Nissan Ariya Engage FWD",216,0],["2023–24 Nissan Ariya Engage+/Evolve+ AWD",272,0],["2023–24 Nissan Ariya Evolve+ FWD",289,0],["2023–24 Nissan Ariya Platinum+ AWD",257,0],["2016–17 Nissan Leaf (30 kWh)",107,0],["2018–25 Nissan Leaf (40 kWh)",149,0],["2026 Nissan Leaf Platinum+",259,0],["2019–22 Nissan Leaf S Plus (62 kWh)",226,0],["2026 Nissan Leaf S+",303,0],["2023–25 Nissan Leaf SV Plus (60 kWh)",212,0],["2026 Nissan Leaf SV+",288,0],["2019–22 Nissan Leaf SV/SL Plus (62 kWh)",215,0],["2020–25 Peugeot e-208 (50 kWh)",175,1],["2022–23 Polestar 2 Dual Motor",249,0],["2024 Polestar 2 Dual Motor",276,0],["2022–23 Polestar 2 Single Motor",270,0],["2024 Polestar 2 Single Motor",320,0],["2025 Polestar 3 Long Range Dual Motor",315,0],["2025–26 Polestar 3 Long Range Single Motor",350,0],["2025–26 Polestar 4 Long Range Dual Motor",255,0],["2025–26 Polestar 4 Long Range Single Motor",310,0],["2026 Porsche Cayenne Electric",300,0],["2024–26 Porsche Macan 4 Electric",304,0],["2024–26 Porsche Macan Electric",309,0],["2025–26 Porsche Taycan (Performance Battery)",274,0],["2025 Porsche Taycan 4S",295,0],["2021–23 Porsche Taycan 4S (Performance Battery Plus)",227,0],["2025–26 Porsche Taycan 4S (Performance Battery Plus)",295,0],["2024–26 Renault 5 E-Tech (52 kWh)",205,1],["2019–24 Renault Zoe ZE50 R135",190,1],["2025 Rivian R1S Dual Max",410,0],["2022–23 Rivian R1S Large Pack",316,0],["2022–23 Rivian R1T Large Pack",314,0],["2025 Rivian R1T/R1S Tri Max",371,0],["2026 Rivian R2 Performance",330,0],["2026 Rivian R2 Premium (Dual)",330,0],["2027 Rivian R2 Standard Long Range",345,0],["2024–26 Skoda Enyaq 85",280,1],["2021–23 Skoda Enyaq iV 80",270,1],["2023–24 Subaru Solterra",227,0],["2026 Subaru Solterra",288,0],["2026 Subaru Trailseeker",281,0],["2026 Subaru Uncharted AWD",287,0],["2026 Subaru Uncharted FWD",308,0],["2024 Tesla Cybertruck AWD",318,0],["2025–26 Tesla Cybertruck AWD",325,0],["2018–19 Tesla Model 3 Long Range",310,0],["2021–23 Tesla Model 3 Long Range AWD",358,0],["2024 Tesla Model 3 Long Range AWD",346,0],["2025 Tesla Model 3 Long Range AWD",346,0],["2024 Tesla Model 3 Long Range RWD",363,0],["2025 Tesla Model 3 Long Range RWD",363,0],["2021–23 Tesla Model 3 Performance",315,0],["2024 Tesla Model 3 Performance",303,0],["2026 Tesla Model 3 Performance",316,0],["2026 Tesla Model 3 Premium AWD",346,0],["2026 Tesla Model 3 Premium RWD",363,0],["2022–23 Tesla Model 3 RWD",272,0],["2024 Tesla Model 3 RWD",272,0],["2026 Tesla Model 3 Standard",321,0],["2019–20 Tesla Model 3 Standard Range Plus",240,0],["2018–19 Tesla Model S 100D",335,0],["2018–19 Tesla Model S 75D",259,0],["2021–24 Tesla Model S Long Range",405,0],["2025–26 Tesla Model S Long Range",410,0],["2022 Tesla Model S Plaid",396,0],["2025–26 Tesla Model S Plaid",368,0],["2012 Tesla Model S Signature",265,0],["2018–19 Tesla Model X 100D",295,0],["2018–19 Tesla Model X 75D",238,0],["2021–23 Tesla Model X Long Range",348,0],["2024 Tesla Model X Long Range",335,0],["2025–26 Tesla Model X Long Range",352,0],["2025–26 Tesla Model X Plaid",335,0],["2020–21 Tesla Model Y Long Range AWD",326,0],["2022–23 Tesla Model Y Long Range AWD",330,0],["2024 Tesla Model Y Long Range AWD",310,0],["2025–26 Tesla Model Y Long Range AWD (new body)",327,0],["2025–26 Tesla Model Y Long Range RWD (new body)",357,0],["2021–23 Tesla Model Y Performance",303,0],["2024 Tesla Model Y Performance",285,0],["2026 Tesla Model Y Performance",306,0],["2024 Tesla Model Y RWD",260,0],["2026 Tesla Model Y Standard AWD",294,0],["2026 Tesla Model Y Standard RWD",321,0],["2026 Toyota bZ",314,0],["2026 Toyota bZ AWD",288,0],["2026 Toyota bZ Woodland",281,0],["2023–24 Toyota bZ4X XLE AWD",228,0],["2023–24 Toyota bZ4X XLE FWD",252,0],["2026 Toyota C-HR AWD",287,0],["2024–26 Vauxhall Corsa Electric (50 kWh)",180,1],["2020–23 Vauxhall Corsa-e (50 kWh)",175,1],["2023 VinFast VF8",207,0],["2022 Volvo C40 Recharge",226,0],["2024 Volvo C40 Recharge AWD",257,0],["2024 Volvo C40 Recharge RWD",297,0],["2025–26 Volvo EC40 Single Motor",298,0],["2025–26 Volvo EX30 Single Motor",261,0],["2025–26 Volvo EX30 Twin Performance",253,0],["2025–26 Volvo EX40 Single Motor",296,0],["2025–26 Volvo EX40 Twin Motor",260,0],["2025 Volvo EX90 Twin Motor",305,0],["2022 Volvo XC40 Recharge",223,0],["2024 Volvo XC40 Recharge AWD",254,0],["2024 Volvo XC40 Recharge RWD",293,0],["2017–19 VW e-Golf",125,0],["2025 VW ID. Buzz AWD",231,0],["2020–24 VW ID.3 Pro (58 kWh)",215,1],["2024–26 VW ID.3 Pro (59 kWh)",225,1],["2020–25 VW ID.3 Pro S (77 kWh)",280,1],["2021–22 VW ID.4 Pro AWD",249,0],["2023 VW ID.4 Pro AWD",255,0],["2024 VW ID.4 Pro AWD",263,0],["2025–26 VW ID.4 Pro AWD",263,0],["2021–22 VW ID.4 Pro RWD",260,0],["2023 VW ID.4 Pro RWD",275,0],["2024 VW ID.4 Pro RWD",291,0],["2025–26 VW ID.4 Pro RWD",291,0],["2023 VW ID.4 Standard",209,0]];
+const $=id=>document.getElementById(id);
+const CURVE=[[-10,.60],[0,.66],[10,.72],[20,.77],[32,.80],[40,.86],[50,.92],[60,.97],[70,1],[80,.99],[90,.93],[100,.85],[110,.78]];
+function tempFactor(f){if(f<=CURVE[0][0])return CURVE[0][1];for(let i=1;i<CURVE.length;i++){const[x1,y1]=CURVE[i];if(f<=x1){const[x0,y0]=CURVE[i-1];return y0+(y1-y0)*(f-x0)/(x1-x0)}}return CURVE[CURVE.length-1][1]}
+function years(n){const m=n.match(/^(\d{4})(?:[–-](\d{2}))?/);const a=+m[1];return[a,m[2]?Math.floor(a/100)*100+ +m[2]:a]}
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-–]/g,' ').replace(/\./g,'').replace(/volkswagen/g,'vw');
+function matches(n,q){const p=plain(n),[a,b]=years(n);return plain(q).split(' ').filter(Boolean).every(w=>p.includes(w)||(/^\d{4}$/.test(w)&&+w>=a&&+w<=b))}
+function check(newMi,make,pct,miles,f,year,now){
+  if(!(pct>0&&pct<=100&&miles>0&&miles<=1000))return null;
+  const full=miles/pct*100,tesla=make==='tesla',mild=tesla||f==null?full:full/tempFactor(f);
+  const of=Math.round(mild/newMi*100),age=Math.max(0,now-year),lo=Math.max(70,94-age*2),hi=Math.max(lo+4,100-age);
+  const v=pct<40?'more':of>=lo-5?'good':of>=lo-20?'low':'verylow',w=Math.max(0,Math.round(mild)-Math.round(full));
+  return{full:Math.round(full),mild:Math.round(mild),of,lo,hi,v,weather:w,cold:w>=Math.round(mild)*.04,tesla}
+}
+let car=null;
+const num=s=>{s=s.trim().replace(/−/g,'-');if(/^-?\d+,\d{1,2}$/.test(s))s=s.replace(',','.');s=s.replace(/,/g,'');return s===''||isNaN(s)?null:+s};
+const loc=navigator.language||'en-US',US=/-US$/.test(loc)||loc==='en';
+if(!/-US$/.test(loc)&&loc!=='en')$('tu').value='C';
+if(!/-(US|GB)$/.test(loc)&&loc!=='en')$('du').value='km';
+function pick(c){car=c;$('car').value=c[0];$('list').hidden=true;$('none').hidden=true;$('some').hidden=true;const[a,b]=years(c[0]);$('yearbox').hidden=a===b;$('year').innerHTML='';for(let y=a;y<=b;y++)$('year').add(new Option(y,y));show();$('pct').value||$('pct').focus()}
+$('car').addEventListener('input',()=>{car=null;$('yearbox').hidden=true;const q=$('car').value.trim(),hits=q.length<2?[]:CARS.filter(c=>matches(c[0],q)).sort((a,b)=>US?a[2]-b[2]:0);$('list').innerHTML='';for(const c of hits.slice(0,8)){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=c[0];b.onclick=()=>pick(c);li.append(b);$('list').append(li)}$('some').hidden=hits.length<=8;$('list').hidden=!hits.length;$('none').hidden=q.length<2||hits.length>0;show()});
+$('f').addEventListener('submit',e=>{e.preventDefault();const b=$('list').querySelector('button');if(!$('list').hidden&&b)b.click()});
+$('f').addEventListener('input',e=>{if(e.target.id!=='car')show()});
+function show(){
+  const box=$('result'),p=num($('pct').value),r0=num($('range').value),t=num($('temp').value),km=$('du').value==='km';
+  const used=document.querySelector('[name=who]:checked').value==='used';
+  if(!car||p==null||r0==null||(!used&&t==null)){box.hidden=true;return}
+  const f=t==null?null:$('tu').value==='C'?t*9/5+32:t,make=car[0].split(' ')[1].toLowerCase();
+  const r=check(car[1],make,p,km?r0/1.609344:r0,f,+$('year').value,new Date().getFullYear());
+  if(!r){box.hidden=true;return}
+  const d=m=>Math.round(km?m*1.609344:m)+(km?' km':' mi');
+  let h,say,good=r.v==='good';
+  if(r.v==='more'){h='Charge it more, then look again';say="Under 40% there isn't enough to go on."}
+  else if(good){h=r.cold&&!used?'It looks like the weather':'Nothing looks off';say=r.cold?"Take the weather out and the range is about what you'd expect for its age. It should come back when it's milder.":"The range is about what you'd expect for its age."}
+  else if(used){h=r.v==='low'?'Lower than usual':'Much lower than usual';say=r.v==='low'?'Fast driving or cold weather can do this. Ask for a battery health report before you agree on a price.':"Don't buy it without a battery health report."}
+  else if(r.cold){h='More than just the weather';say="The weather explains some of it. Fast driving, short trips and low tires can do the rest. If it's still low on a mild week, have the battery checked."}
+  else{h='Probably not the weather';say='Fast driving, short trips and low tires can do this. If it stays low, have the battery checked.'}
+  if(r.tesla&&r.v!=='more')say+=" A Tesla shows rated range, which doesn't move with the weather, so the cold isn't counted here.";
+  const row=(a,b)=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>';
+  box.innerHTML='<h2 class="'+(good?'good':'warn')+'">'+h+'</h2><p>'+say+'</p><dl>'+row('Full charge now','about '+d(r.full))+(r.weather?row('Weather is taking','about '+d(r.weather)):'')+(r.weather?row('On a mild day','about '+d(r.mild)):'')+row('When new',(car[2]?'about ':'')+d(car[1]))+(r.v==='more'?'':row('Compared with new',r.of+'%')+row('Usual for its age',r.lo+'–'+r.hi+'%'))+'</dl>'+
+  '<div class="app"><p>'+(used?'Buying it for road trips? My free iPhone app plans the charging stops for this exact car.':'I built a free iPhone app that plans your charging stops around the weather. With an OBD dongle it measures your battery health too.')+'</p><a class="get" href="https://apps.apple.com/app/id6850316163">Get Treated EV free</a></div>';
+  box.hidden=false
+}
+</script>
+</body>
+</html>
