@@ -141,6 +141,7 @@ if(!/-US$/.test(loc)&&loc!=='en')$('tu').value='C';
 if(!/-(US|GB)$/.test(loc)&&loc!=='en')$('du').value='km';
 function pick(c){car=c;$('car').value=c[0];$('list').hidden=true;$('none').hidden=true;$('some').hidden=true;const[a,b]=years(c[0]);$('yearbox').hidden=a===b;$('year').innerHTML='';for(let y=a;y<=b;y++)$('year').add(new Option(y,y));show();$('pct').value||$('pct').focus()}
 $('car').addEventListener('input',()=>{car=null;$('yearbox').hidden=true;const q=$('car').value.trim(),hits=q.length<2?[]:CARS.filter(c=>matches(c[0],q)).sort((a,b)=>US?a[2]-b[2]:0);$('list').innerHTML='';for(const c of hits.slice(0,8)){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=c[0];b.onclick=()=>pick(c);li.append(b);$('list').append(li)}$('some').hidden=hits.length<=8;$('list').hidden=!hits.length;$('none').hidden=q.length<2||hits.length>0;show()});
+{const want=new URLSearchParams(location.search).get('car');if(want){$('car').value=want.slice(0,40);$('car').dispatchEvent(new Event('input'));$('car').focus()}}
 $('f').addEventListener('submit',e=>{e.preventDefault();const b=$('list').querySelector('button');if(!$('list').hidden&&b)b.click()});
 $('f').addEventListener('input',e=>{if(e.target.id!=='car')show()});
 function show(){
