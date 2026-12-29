@@ -1,63 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Treated Ski · Support</title>
-<meta name="description" content="Help and contact for the Treated Ski iPhone app.">
+<title>Treated Ski: your whole ski day in one iPhone app</title>
+<meta name="description" content="Track every run, see which day has the snow, get directions around the mountain and find your crew. One free iPhone app, no account needed.">
 <link rel="canonical" href="https://joshtreat.com/treated-ski/">
 <meta name="theme-color" content="#0C1B2A">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Treated Ski: your whole ski day in one app">
+<meta property="og:description" content="Tracker, forecast, trail map and crew. Free for iPhone, no account needed.">
+<meta property="og:url" content="https://joshtreat.com/treated-ski/">
+<meta property="og:image" content="https://joshtreat.com/treated-ski/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-ski/img/icon.png" type="image/png">
 <style>
-:root { --night:#0C1B2A; --blue:#0F4FB8; --sky:#7FB2F5; --ink:#16202B; --slate:#4B5868; --rule:#D6DEE8; --mist:#EDF2F8; }
+:root { --bg:#08131F; --card:#0F2236; --line:#1E3652; --ink:#F4F7FB; --soft:#A9BBD0; --blue:#2F7BEA; --sky:#8FBDF8; }
 * { box-sizing:border-box; }
-body { margin:0; background:#fff; color:var(--ink); font-family:-apple-system, "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
-header { background:var(--night); color:#fff; border-bottom:2px solid var(--sky); }
-.wrap { max-width:44rem; margin:0 auto; padding:0 max(20px, env(safe-area-inset-left,0px)); }
-header .wrap { padding-top:2.2rem; padding-bottom:1.8rem; }
-header p { margin:0; color:#B4C6D6; font-size:.95rem; }
-h1 { margin:.25rem 0 0; font-size:2rem; line-height:1.2; }
-main .wrap { padding-top:1.5rem; padding-bottom:3rem; }
-h2 { font-size:1.2rem; margin:2rem 0 .4rem; color:var(--blue); }
-p, li { color:var(--ink); }
-ul { padding-left:1.2rem; }
-li { margin:.3rem 0; }
-.lead { font-size:1.125rem; background:var(--mist); border-left:3px solid var(--blue); padding:.9rem 1.1rem; border-radius:4px; }
-.small { color:var(--slate); font-size:.95rem; }
-a { color:#0C3F93; text-underline-offset:3px; }
-footer { border-top:1px solid var(--rule); }
-footer .wrap { padding-top:1rem; padding-bottom:2rem; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 max(22px, env(safe-area-inset-left,0px)); }
+h1 { font-size:clamp(2.3rem, 6.4vw, 4rem); line-height:1.05; letter-spacing:-.025em; margin:1.1rem 0 1rem; text-wrap:balance; }
+h2 { font-size:clamp(1.5rem, 3.4vw, 2.1rem); line-height:1.15; letter-spacing:-.015em; margin:0 0 .7rem; text-wrap:balance; }
+p { margin:0 0 1rem; max-width:36rem; color:var(--soft); }
+a { color:var(--sky); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:3px solid var(--sky); outline-offset:3px; border-radius:6px; }
+.hero { display:grid; grid-template-columns:1.1fr .9fr; gap:3rem; align-items:center; padding-top:3.5rem; padding-bottom:4rem; }
+.icon { width:76px; height:76px; border-radius:17px; display:block; }
+.lead { font-size:1.2rem; color:#D5E0EE; }
+.soon { display:inline-block; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:700; padding:.95rem 1.6rem; border-radius:14px; margin-top:.5rem; }
+.note { font-size:.95rem; margin-top:.9rem; }
+.phone { width:100%; max-width:310px; height:auto; display:block; margin:0 auto; border-radius:34px; border:1px solid var(--line); }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; border-top:1px solid var(--line); padding:4rem 0; }
+.row.flip > :first-child { order:2; }
+.band { border-top:1px solid var(--line); padding:4rem 0; }
+details { border-bottom:1px solid var(--line); padding:.95rem 0; }
+summary { cursor:pointer; font-weight:600; }
+details p { margin:.6rem 0 .2rem; max-width:44rem; }
+footer { border-top:1px solid var(--line); padding:2rem 0 3rem; }
+footer p { font-size:.95rem; max-width:none; margin:0; }
+@media (max-width:760px) {
+  .hero, .row { grid-template-columns:1fr; gap:2.2rem; }
+  .hero { padding-top:2.4rem; padding-bottom:3rem; }
+  .row, .band { padding:3rem 0; }
+  .row.flip > :first-child { order:0; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <p>Treated Ski for iPhone</p>
-  <h1>Support</h1>
-</div></header>
-<main><div class="wrap">
-<p class="lead">Treated Ski tracks your ski day, ranks the days and mountains with the best snow coming, gives directions around the mountain and shows where your crew is. Email <a href="mailto:jatreat@me.com">jatreat@me.com</a> with any question or problem and you'll hear back from the developer.</p>
+<main>
+<div class="wrap hero">
+  <div>
+    <img class="icon" src="img/icon.png" alt="" width="76" height="76">
+    <h1>Your whole ski day. One app.</h1>
+    <p class="lead">Most skiers end up with a folder of apps: one to track runs, one for the trail map, one for the forecast, one to find their friends. Treated Ski does all of it.</p>
+    <span class="soon">Coming to the App Store</span>
+    <p class="note">Free for iPhone. No account, no ads.</p>
+  </div>
+  <img class="phone" src="img/day.webp" width="660" height="1434" alt="A finished ski day at Big Sky: a 3D map of the runs skied, with 11 runs, 11,734 feet and a top speed of 45 mph.">
+</div>
 
-<h2>Common questions</h2>
-<p><strong>How do I record a day?</strong> Open the Record tab at the base and press Start. Allow location and motion when asked, put the phone in a pocket and ski. At the end of the day press Finish, then Finish and save.</p>
-<p><strong>It missed a run or named the wrong lift.</strong> Tracking needs a clear view of the sky, so a phone deep inside a pack or in a gondola cabin can lose its place for a while. Check that location is set to While Using the App with Precise Location on: Settings &rsaquo; Apps &rsaquo; Treated Ski &rsaquo; Location. If a lift or run is wrong on a mountain you know well, email the mountain and the name and I'll look at the map.</p>
-<p><strong>My mountain isn't in the list.</strong> The app has 394 mountains in the U.S. and Canada. You can still record anywhere; the day just won't have run and lift names. Email the mountain and I'll see about adding it.</p>
-<p><strong>The trail map is wrong or out of date.</strong> Trails and lifts come from OpenStreetMap through OpenSkiMap, and new or renamed runs can lag. Always follow the mountain's own signs and closures.</p>
-<p><strong>There's no forecast for my mountain.</strong> Forecasts come from the U.S. National Weather Service, so they cover U.S. mountains only for now.</p>
-<p><strong>What does "wind hold possible" mean?</strong> It's the app's own estimate from the forecast wind at the top of the mountain. The mountain decides what runs, so check its lift report.</p>
-<p><strong>The directions sent me down something too hard.</strong> In Directions, set Up to to the hardest grade you want to ski. If there's no way there at that grade, the app tells you which grade the route needs.</p>
-<p><strong>My crew can't see me.</strong> Your phone has to be signed in to iCloud for your crew to see you. Your place on the map shows only while you're recording and Show my crew where I am is on.</p>
-<p><strong>How do I stop sharing with a crew?</strong> Open the Crew tab and tap Leave this crew. That removes your entry. To stay in the crew without a place on the map, turn off Show my crew where I am.</p>
-<p><strong>My day isn't on the Lock Screen.</strong> Check Settings &rsaquo; Apps &rsaquo; Treated Ski &rsaquo; Live Activities on your iPhone.</p>
-<p><strong>How do I get a day into Strava or Garmin?</strong> Open the day, tap Share, then Strava, Garmin or another app. It shares the day as a GPX file those apps can take in.</p>
-<p><strong>How do I save days to Apple Health?</strong> Open the Days tab, tap the gear and turn on Save days to Apple Health. Each day is saved as a downhill ski workout with your route.</p>
-<p><strong>Does it drain the battery?</strong> Recording uses GPS all day, so it uses more than leaving the phone in your pocket. Each saved day shows how much battery it used. Cold drains phones too, so an inside pocket helps.</p>
+<div class="wrap">
+<section class="row flip">
+  <div>
+    <h2>It counts every run and lift for you</h2>
+    <p>Press Start at the base and put your phone away. The app names each run and lift and measures your vertical, top speed and time in the air.</p>
+    <p>Your day shows on the Lock Screen while you ski, so a glance on the chair is enough.</p>
+  </div>
+  <img class="phone" src="img/live.webp" width="660" height="1434" loading="lazy" alt="The recording screen during run 8: 31 mph, 9,038 feet down so far.">
+</section>
 
-<h2>Skiing safely</h2>
-<p>Treated Ski is a tracker and a guide, not a safety device. Maps, directions, forecasts and wind-hold estimates can be wrong or out of date. Ski within your ability, obey the mountain's signs, ropes and closures, and don't use your phone while moving.</p>
+<section class="row">
+  <div>
+    <h2>Know which day has the snow</h2>
+    <p>Pick your mountains and see them ranked for each of the next 7 days, with new snow, wind, temperature and a warning when lifts may go on wind hold.</p>
+    <p>Forecasts cover U.S. mountains for now.</p>
+  </div>
+  <img class="phone" src="img/forecast.webp" width="660" height="1434" loading="lazy" alt="The Where to ski list, with five mountains ranked for tomorrow by new snow and wind.">
+</section>
 
-<h2>Privacy</h2>
-<p>See the <a href="/treated-ski/privacy/">privacy policy</a>.</p>
-</div></main>
-<footer><div class="wrap"><p class="small">&copy; 2026 Josh Treat · Trails and lifts &copy; OpenStreetMap contributors, from OpenSkiMap · <a href="/">joshtreat.com</a></p></div></footer>
+<section class="row flip">
+  <div>
+    <h2>Directions to any run or lift</h2>
+    <p>Tap a run or lift on the trail map and the app tells you which runs to ski and which lifts to ride to get there, on nothing harder than the grade you choose.</p>
+    <p>Trails, lifts and directions for 394 mountains in the U.S. and Canada are built in, so they work without a signal.</p>
+  </div>
+  <img class="phone" src="img/directions.webp" width="660" height="1434" loading="lazy" alt="Directions on the Sugarloaf trail map to the King Pine lift, about 6 minutes on blue runs.">
+</section>
+
+<section class="row">
+  <div>
+    <h2>See where your crew is</h2>
+    <p>Start a crew and text the 6-letter code to your friends. You'll see who has the most vertical, who's fastest, and where everyone is on the mountain.</p>
+    <p>There are no accounts and no friend requests. What your crew sees is locked with the code before it leaves your phone.</p>
+  </div>
+  <img class="phone" src="img/crew.webp" width="660" height="1434" loading="lazy" alt="The Crew tab: four friends ranked by vertical feet skied today.">
+</section>
+
+<section class="row flip">
+  <div>
+    <h2>Replay it and share it</h2>
+    <p>Watch your day play back on a 3D model of the mountain. Share it as a picture or a story-sized video, save it to Apple Health, or export a GPX file for the other apps you use.</p>
+  </div>
+  <img class="phone" src="img/share.webp" width="660" height="1434" loading="lazy" alt="A shareable picture of a Big Sky day: the mountain in 3D with 11,734 feet skied.">
+</section>
+
+<section class="band" id="help">
+  <h2>Questions</h2>
+  <details><summary>How do I record a day?</summary><p>Open the Record tab at the base and press Start. Allow location and motion when asked, put the phone in a pocket and ski. At the end of the day press Finish, then Finish and save.</p></details>
+  <details><summary>It missed a run or named the wrong lift.</summary><p>Tracking needs a clear view of the sky, so a phone deep inside a pack or in a gondola cabin can lose its place for a while. Check that location is set to While Using the App with Precise Location on: Settings &rsaquo; Apps &rsaquo; Treated Ski &rsaquo; Location. If a lift or run is wrong on a mountain you know well, email the mountain and the name and I'll look at the map.</p></details>
+  <details><summary>My mountain isn't in the list.</summary><p>The app has 394 mountains in the U.S. and Canada. You can still record anywhere; the day just won't have run and lift names. Email the mountain and I'll see about adding it.</p></details>
+  <details><summary>The trail map is wrong or out of date.</summary><p>Trails and lifts come from OpenStreetMap through OpenSkiMap, and new or renamed runs can lag. Always follow the mountain's own signs and closures.</p></details>
+  <details><summary>There's no forecast for my mountain.</summary><p>Forecasts come from the U.S. National Weather Service, so they cover U.S. mountains only for now.</p></details>
+  <details><summary>What does "wind hold possible" mean?</summary><p>It's the app's own estimate from the forecast wind at the top of the mountain. The mountain decides what runs, so check its lift report.</p></details>
+  <details><summary>The directions sent me down something too hard.</summary><p>In Directions, set Up to to the hardest grade you want to ski. If there's no way there at that grade, the app tells you which grade the route needs.</p></details>
+  <details><summary>My crew can't see me.</summary><p>Your phone has to be signed in to iCloud for your crew to see you. Your place on the map shows only while you're recording and Show my crew where I am is on.</p></details>
+  <details><summary>How do I stop sharing with a crew?</summary><p>Open the Crew tab and tap Leave this crew. That removes your entry. To stay in the crew without a place on the map, turn off Show my crew where I am.</p></details>
+  <details><summary>My day isn't on the Lock Screen.</summary><p>Check Settings &rsaquo; Apps &rsaquo; Treated Ski &rsaquo; Live Activities on your iPhone.</p></details>
+  <details><summary>How do I get a day into Strava or Garmin?</summary><p>Open the day, tap Share, then Strava, Garmin or another app. It shares the day as a GPX file those apps can take in.</p></details>
+  <details><summary>How do I save days to Apple Health?</summary><p>Open the Days tab, tap the gear and turn on Save days to Apple Health. Each day is saved as a downhill ski workout with your route.</p></details>
+  <details><summary>Does it drain the battery?</summary><p>Recording uses GPS all day, so it uses more than leaving the phone in your pocket. Each saved day shows how much battery it used. Cold drains phones too, so an inside pocket helps.</p></details>
+  <p style="margin-top:1.4rem">Anything else: email <a href="mailto:jatreat@me.com">jatreat@me.com</a> and you'll hear back from the developer.</p>
+</section>
+
+<section class="band">
+  <h2>Skiing safely</h2>
+  <p>Treated Ski is a tracker and a guide, not a safety device. Maps, directions, forecasts and wind-hold estimates can be wrong or out of date. Ski within your ability, obey the mountain's signs, ropes and closures, and don't use your phone while moving.</p>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><p>&copy; 2026 Josh Treat · <a href="/treated-ski/privacy/">Privacy policy</a> · Trails and lifts &copy; OpenStreetMap contributors, from OpenSkiMap · <a href="/">joshtreat.com</a></p></div></footer>
 </body>
 </html>
