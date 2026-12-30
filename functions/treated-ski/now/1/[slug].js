@@ -53,6 +53,17 @@ export function shape(d, id) {
   return out;
 }
 
+// Each lift as [name, "open" or "closed"]. Anything that is not plainly open or closed is left out.
+export function lifts(d) {
+  const out = [];
+  for (const l of (d && Array.isArray(d.lifts) ? d.lifts : [])) {
+    if (!l || typeof l.name !== "string" || !l.name.trim()) continue;
+    if (l.status === "open" || l.status === "closed") out.push([l.name.trim().slice(0, 80), l.status]);
+    if (out.length >= 200) break;
+  }
+  return out;
+}
+
 export async function onRequestGet({ request, params, waitUntil }) {
   const slug = String(params.slug || "").replace(/\.json$/, "");
   const id = Object.prototype.hasOwnProperty.call(MAP, slug) ? MAP[slug] : null;
@@ -75,7 +86,16 @@ export async function onRequestGet({ request, params, waitUntil }) {
   } catch {
     return reply({ v: 1, error: "source" }, 502, 300);
   }
-  const out = reply(shape(d, id), 200, HOUR);
+  const body = shape(d, id);
+  // Lift by lift, from LiftRadar's experimental details file. If it's missing or changes shape, the counts above still go out.
+  try {
+    const x = await fetch("https://liftradar.eu/json/" + id + ".details.json", { headers: { "user-agent": UA, accept: "application/json" } });
+    if (x.ok) {
+      const list = lifts(await x.json());
+      if (list.length) body.list = list;
+    }
+  } catch {}
+  const out = reply(body, 200, HOUR);
   waitUntil(caches.default.put(key, out.clone()));
   return out;
 }
