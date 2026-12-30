@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audi Q6 e-tron timed charging not working after the update</title>
+<meta name="description" content="Q6, SQ6 and A6 e-tron owners say timed charging stopped working after the KD2 updates. What they have tried, and how to still charge at the cheap rate.">
+<link rel="canonical" href="https://joshtreat.com/treated-ev/q6-timed-charging/">
+<meta name="apple-itunes-app" content="app-id=6850316163">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Audi Q6 e-tron timed charging not working after the update">
+<meta property="og:description" content="Q6, SQ6 and A6 e-tron owners say timed charging stopped working after the KD2 updates. What they have tried, and how to still charge at the cheap rate.">
+<meta property="og:url" content="https://joshtreat.com/treated-ev/q6-timed-charging/">
+<meta property="og:image" content="https://joshtreat.com/treated-ev/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-ev/img/icon.png" type="image/png">
+<style>
+:root { --bg:#0B0B0C; --card:#19191B; --line:#2C2C30; --ink:#F5F5F6; --soft:#B4B4BB; --red:#CD2B31; --redtext:#FF7A7F; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 max(22px, env(safe-area-inset-left,0px)); }
+h1 { font-size:clamp(2.3rem, 6.4vw, 4rem); line-height:1.05; letter-spacing:-.025em; margin:1.1rem 0 1rem; text-wrap:balance; }
+h2 { font-size:clamp(1.5rem, 3.4vw, 2.1rem); line-height:1.15; letter-spacing:-.015em; margin:0 0 .7rem; text-wrap:balance; }
+h3 { font-size:1.08rem; margin:0 0 .3rem; }
+p { margin:0 0 1rem; max-width:36rem; color:var(--soft); }
+a { color:var(--redtext); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-radius:6px; }
+
+.top { padding-top:2.4rem; max-width:52rem; padding-bottom:2.5rem; }
+h1 { font-size:clamp(2.1rem, 6vw, 3.2rem); }
+.lead { font-size:1.15rem; color:#D8D8DC; }
+.bar { display:grid; grid-template-columns:1fr auto; gap:.6rem; margin:1.6rem 0 .4rem; }
+label { display:block; font-weight:600; margin-bottom:.4rem; }
+input, select { width:100%; font:inherit; color:var(--ink); background:#0F0F11; border:1px solid #6A6A73; border-radius:12px; padding:.75rem .9rem; min-height:50px; }
+input:focus-visible, select:focus-visible { outline:3px solid var(--redtext); outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:.6rem 0 0; font-variant-numeric:tabular-nums; }
+thead th { position:sticky; top:0; background:var(--bg); font-size:.92rem; color:var(--soft); text-align:right; vertical-align:bottom; border-bottom:2px solid var(--line); padding:.7rem 0 .6rem .7rem; }
+thead th:first-child { text-align:left; padding-left:0; }
+tbody th { text-align:left; font-weight:600; padding:.75rem 0; border-bottom:1px solid var(--line); line-height:1.35; }
+tbody td { text-align:right; color:var(--soft); padding:.75rem 0 .75rem .7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.w td:nth-of-type(3) { color:var(--ink); font-weight:700; }
+tbody td { white-space:nowrap; }
+table { margin-bottom:1.2rem; }
+.links { columns:2; padding:0; list-style:none; max-width:36rem; } .links li { padding:.35rem 0; }
+.get { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; padding:.95rem 1.5rem; border-radius:14px; }
+.get:hover { background:#B72328; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:1.3rem 1.4rem; margin:1.6rem 0; }
+.box p:last-child { margin:0; }
+.more { border-top:1px solid var(--line); padding-top:2.4rem; margin-top:2.6rem; }
+footer { border-top:1px solid var(--line); padding:2rem 0 3rem; }
+footer p { font-size:.95rem; max-width:none; margin:0; }
+[hidden] { display:none !important; }
+@media (max-width:560px) { tbody th { font-size:.95rem; } thead th { font-size:.82rem; padding-left:.45rem; } tbody td { padding-left:.45rem; } }
+.links { columns:2; padding:0; list-style:none; max-width:36rem; } .links li { padding:.35rem 0; }
+
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:1rem; margin:0 0 1rem; }
+.wide { grid-column:1/-1; }
+#out { font-size:1.35rem; line-height:1.35; color:var(--ink); font-weight:700; margin:0 0 .5rem; text-wrap:balance; }
+#cost { margin:0; }
+ol,ul.plain { color:var(--soft); max-width:36rem; padding-left:1.3rem; } ol li, ul.plain li { margin:0 0 .8rem; } li strong { color:var(--ink); }
+input[type=time] { -webkit-appearance:none; appearance:none; text-align:left; } input { min-width:0; }
+</style>
+</head>
+<body>
+<main class="wrap top">
+  <h1>Audi Q6 e-tron timed charging not working?</h1>
+  <p class="lead">You're not the only one. Q6, SQ6 and A6 e-tron owners have been saying it since Audi's big software updates, KD2 and KD2*.</p>
+  <p>Some say the car starts charging the second it's plugged in. Others say it charges outside the hours they set, or keeps stopping and starting. A few can't charge at home at all.</p>
+  <section class="more">
+    <h2>What to try</h2>
+    <ol>
+      <li><strong>Take the timer off the car and use the charger's.</strong> If yours has its own app (ChargePoint, Wallbox, Emporia and most others do), set the schedule there and leave the car on immediate charging. An owner on a <a href="https://www.q6forums.co.uk/viewtopic.php?t=266">UK Q6 forum</a> was told to do it this way.</li>
+      <li><strong>Remove the saved charging location.</strong> On <a href="https://www.audiworld.com/forums/audi-q6-e-tron-243/charging-time-window-issues-after-kd2-3091357/">AudiWorld</a>, an owner whose car kept stopping and starting said turning that off ended it.</li>
+      <li><strong>Plug in when the cheap hours start.</strong> Not fun, but it works. A reminder on your phone helps.</li>
+      <li><strong>Go back to the dealer with a video.</strong> Get the car's screen and the time in the shot. Ask for the open service actions on your VIN and get it on the repair order, even if they can't find anything.</li>
+    </ol>
+    <p>If it won't charge at home at all, or shows a charging fault, skip these and call the dealer.</p>
+  </section>
+  <section class="more">
+    <h2>What the updates are</h2>
+    <p>KD2 went to dealers in October 2025. KD2* followed as service action 06K2 on June 24, 2026, covering the 2025 Q6, SQ6, A6 and S6 e-tron. It's a service action, not a safety recall. As of a September report by <a href="https://eletric-vehicles.com/vw-group/audis-free-software-update-left-e-tron-owners-unable-to-charge-at-home/">EV</a>, Audi hadn't said anything publicly about the home charging complaints.</p>
+    <p>Not everyone has this. A couple of owners say KD2 is what fixed their timer.</p>
+  </section>
+  <section class="more">
+    <h2>Will it finish overnight?</h2>
+    <p>On a 240-volt, 32-amp charger, a Q6 going from 40% to 80% takes about 5 and a half hours. That fits between midnight and 6. From 20% it doesn't.</p>
+    <p><a class="get" href="/treated-ev/off-peak-charging/?car=Q6">Check my hours</a></p>
+  </section>
+  <section class="more">
+    <h2>The app I built</h2>
+    <p>I drive a 2022 e-tron S and built Treated EV, a free iPhone app. It plans road trips around the weather and has the Q6 and SQ6 built in. The next update adds your cheap hours, with a reminder to plug in when they start.</p>
+    <p><a class="get" href="https://apps.apple.com/app/id6850316163">Get Treated EV free</a></p>
+    <p><a href="/treated-ev/cars/audi-q6-e-tron/">Q6 e-tron winter range and battery health</a></p>
+  </section>
+</main>
+<footer><div class="wrap"><p>&copy; 2026 Josh Treat · <a href="/treated-ev/">Treated EV</a> · <a href="/treated-ev/battery-check/">Battery check</a> · <a href="/treated-ev/privacy/">Privacy policy</a></p></div></footer>
+</body>
+</html>

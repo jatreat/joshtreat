@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Off-peak EV charging calculator</title>
+<meta name="description" content="Pick your EV and your cheap hours. See if it finishes charging in time, what it costs, and what you save over the regular rate.">
+<link rel="canonical" href="https://joshtreat.com/treated-ev/off-peak-charging/">
+<meta name="apple-itunes-app" content="app-id=6850316163">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Off-peak EV charging calculator">
+<meta property="og:description" content="Pick your EV and your cheap hours. See if it finishes charging in time, what it costs, and what you save over the regular rate.">
+<meta property="og:url" content="https://joshtreat.com/treated-ev/off-peak-charging/">
+<meta property="og:image" content="https://joshtreat.com/treated-ev/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-ev/img/icon.png" type="image/png">
+<style>
+:root { --bg:#0B0B0C; --card:#19191B; --line:#2C2C30; --ink:#F5F5F6; --soft:#B4B4BB; --red:#CD2B31; --redtext:#FF7A7F; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 max(22px, env(safe-area-inset-left,0px)); }
+h1 { font-size:clamp(2.3rem, 6.4vw, 4rem); line-height:1.05; letter-spacing:-.025em; margin:1.1rem 0 1rem; text-wrap:balance; }
+h2 { font-size:clamp(1.5rem, 3.4vw, 2.1rem); line-height:1.15; letter-spacing:-.015em; margin:0 0 .7rem; text-wrap:balance; }
+h3 { font-size:1.08rem; margin:0 0 .3rem; }
+p { margin:0 0 1rem; max-width:36rem; color:var(--soft); }
+a { color:var(--redtext); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-radius:6px; }
+
+.top { padding-top:2.4rem; max-width:52rem; padding-bottom:2.5rem; }
+h1 { font-size:clamp(2.1rem, 6vw, 3.2rem); }
+.lead { font-size:1.15rem; color:#D8D8DC; }
+.bar { display:grid; grid-template-columns:1fr auto; gap:.6rem; margin:1.6rem 0 .4rem; }
+label { display:block; font-weight:600; margin-bottom:.4rem; }
+input, select { width:100%; font:inherit; color:var(--ink); background:#0F0F11; border:1px solid #6A6A73; border-radius:12px; padding:.75rem .9rem; min-height:50px; }
+input:focus-visible, select:focus-visible { outline:3px solid var(--redtext); outline-offset:2px; }
+table { width:100%; border-collapse:collapse; margin:.6rem 0 0; font-variant-numeric:tabular-nums; }
+thead th { position:sticky; top:0; background:var(--bg); font-size:.92rem; color:var(--soft); text-align:right; vertical-align:bottom; border-bottom:2px solid var(--line); padding:.7rem 0 .6rem .7rem; }
+thead th:first-child { text-align:left; padding-left:0; }
+tbody th { text-align:left; font-weight:600; padding:.75rem 0; border-bottom:1px solid var(--line); line-height:1.35; }
+tbody td { text-align:right; color:var(--soft); padding:.75rem 0 .75rem .7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.w td:nth-of-type(3) { color:var(--ink); font-weight:700; }
+tbody td { white-space:nowrap; }
+table { margin-bottom:1.2rem; }
+.links { columns:2; padding:0; list-style:none; max-width:36rem; } .links li { padding:.35rem 0; }
+.get { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; padding:.95rem 1.5rem; border-radius:14px; }
+.get:hover { background:#B72328; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:1.3rem 1.4rem; margin:1.6rem 0; }
+.box p:last-child { margin:0; }
+.more { border-top:1px solid var(--line); padding-top:2.4rem; margin-top:2.6rem; }
+footer { border-top:1px solid var(--line); padding:2rem 0 3rem; }
+footer p { font-size:.95rem; max-width:none; margin:0; }
+[hidden] { display:none !important; }
+@media (max-width:560px) { tbody th { font-size:.95rem; } thead th { font-size:.82rem; padding-left:.45rem; } tbody td { padding-left:.45rem; } }
+.links { columns:2; padding:0; list-style:none; max-width:36rem; } .links li { padding:.35rem 0; }
+
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:1rem; margin:0 0 1rem; }
+.wide { grid-column:1/-1; }
+#out { font-size:1.35rem; line-height:1.35; color:var(--ink); font-weight:700; margin:0 0 .5rem; text-wrap:balance; }
+#cost { margin:0; }
+ol,ul.plain { color:var(--soft); max-width:36rem; padding-left:1.3rem; } ol li, ul.plain li { margin:0 0 .8rem; } li strong { color:var(--ink); }
+input[type=time] { -webkit-appearance:none; appearance:none; text-align:left; } input { min-width:0; }
+</style>
+</head>
+<body>
+<main class="wrap top">
+  <h1>Off-peak EV charging calculator</h1>
+  <p class="lead">Will it finish while the electricity is cheap? Pick your car and your hours.</p>
+  <div class="box">
+    <div class="grid">
+      <div class="wide"><label for="car">Car</label><select id="car"><option value="83.6">Audi e-tron (2019)</option><option value="86.5">Audi e-tron (2020–23)</option><option value="77">Audi Q4 e-tron</option><option value="94.4">Audi Q6 / SQ6 e-tron</option><option value="94.4">Audi A6 / S6 e-tron</option><option value="106">Audi Q8 e-tron</option><option value="81">BMW i4 eDrive40 / M50</option><option value="102">Cadillac Lyriq</option><option value="85">Chevy Blazer EV AWD</option><option value="65">Chevy Bolt EV / EUV (2020–23)</option><option value="85">Chevy Equinox EV</option><option value="98">Ford F-150 Lightning Standard</option><option value="131">Ford F-150 Lightning Extended</option><option value="72">Ford Mustang Mach-E Standard</option><option value="90">Ford Mustang Mach-E Extended</option><option value="85">Honda Prologue</option><option value="74">Hyundai Ioniq 5 (2022–24)</option><option value="80">Hyundai Ioniq 5 (2025–26)</option><option value="74">Hyundai Ioniq 6</option><option value="106">Hyundai Ioniq 9</option><option value="64.8">Hyundai Kona Electric</option><option value="74">Kia EV6 (2022–24)</option><option value="80">Kia EV6 (2025–26)</option><option value="96">Kia EV9</option><option value="64.8">Kia Niro EV</option><option value="87">Nissan Ariya (larger battery)</option><option value="37">Nissan Leaf (40 kWh)</option><option value="56">Nissan Leaf Plus</option><option value="129">Rivian R1S / R1T Large</option><option value="57.5">Tesla Model 3 RWD (2022–23)</option><option value="76">Tesla Model 3 Long Range</option><option value="75" selected>Tesla Model Y Long Range</option><option value="64">Toyota bZ4X</option><option value="0">Other (enter battery size)</option></select></div>
+      <div class="wide" id="kw" hidden><label for="kwh">Usable battery, kWh</label><input id="kwh" type="number" inputmode="decimal" min="5" max="250" value="75"></div>
+      <div><label for="a">Battery now, %</label><input id="a" type="number" inputmode="numeric" min="0" max="100" value="35"></div>
+      <div><label for="b">Charge to, %</label><input id="b" type="number" inputmode="numeric" min="1" max="100" value="80"></div>
+      <div class="wide"><label for="p">Plugged into</label><select id="p">
+        <option value="1.44,.8">Regular outlet, 120 volts</option><option value="2.3,.88">3-pin plug, 230 volts</option>
+        <option value="3.8,.9">240 volts, 16 amps</option><option value="5.8,.9">240 volts, 24 amps</option>
+        <option value="7.7,.9" selected>240 volts, 32 amps (about 7 kW)</option><option value="9.6,.9">240 volts, 40 amps</option><option value="11.5,.9">240 volts, 48 amps</option></select></div>
+      <div><label for="s">Cheap from</label><input id="s" type="time" value="00:00"></div>
+      <div><label for="e">Until</label><input id="e" type="time" value="06:00"></div>
+      <div><label for="c">Cheap rate, per kWh</label><input id="c" type="number" inputmode="decimal" step="0.01" min="0" value="0.15"></div>
+      <div><label for="r">Regular rate</label><input id="r" type="number" inputmode="decimal" step="0.01" min="0" value="0.35"></div>
+    </div>
+    <div role="status" aria-live="polite"><p id="out"></p><p id="cost"></p></div>
+  </div>
+  <section class="more">
+    <h2>Getting more out of the cheap hours</h2>
+    <ul class="plain">
+      <li><strong>Set it in one place.</strong> Use the timer in the car or the one in the charger, not both. If they don't agree, the car can sit there all night waiting.</li>
+      <li><strong>Check what time your plan really uses.</strong> Some don't shift for daylight saving, and weekends are often cheap all day.</li>
+      <li><strong>Two nights is fine.</strong> If it won't make it in one, a couple of cheap nights in a row usually beats finishing at the regular rate.</li>
+    </ul>
+  </section>
+  <section class="more">
+    <h2>The app I built</h2>
+    <p>Treated EV is free on iPhone. It plans your charging stops around the cold, wind and hills, and keeps track of your battery health over time. The next update adds your cheap hours, with a reminder to plug in when they start.</p>
+    <p><a class="get" href="https://apps.apple.com/app/id6850316163">Get Treated EV free</a></p>
+    <p><a href="/treated-ev/q6-timed-charging/">Audi Q6 and A6 e-tron timed charging problems</a></p>
+    <h2>How it's figured</h2>
+    <p>Usable battery size times the percent you're adding, divided by what reaches the battery: about 90% of what you pay for at 240 volts, and about 80% on a regular outlet. Some cars can't take the full speed of a 40 or 48 amp charger, and a cold battery takes longer.</p>
+  </section>
+</main>
+<footer><div class="wrap"><p>&copy; 2026 Josh Treat · <a href="/treated-ev/">Treated EV</a> · <a href="/treated-ev/battery-check/">Battery check</a> · <a href="/treated-ev/privacy/">Privacy policy</a></p></div></footer>
+<script>
+const $=i=>document.getElementById(i),m=v=>{const[h,n]=v.split(':');return h*60+ +n};
+const tf=x=>new Date(2026,0,1,0,Math.round(x)%1440).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const loc=navigator.language||'en-US',cur=/-GB$/.test(loc)?'£':/-(IE|DE|FR|NL|ES|IT)$/.test(loc)?'€':'$',money=v=>cur+v.toFixed(2);
+if(cur==='£'){$('c').value='0.08';$('r').value='0.27';$('p').selectedIndex=4}
+const hm=h=>{const t=Math.round(h*60),a=Math.floor(t/60),b=t%60;return(a?a+' hr ':'')+(b||!a?b+' min':'').trim()};
+function go(){
+  $('kw').hidden=$('car').value!=='0';
+  const k=+$('car').value||+$('kwh').value,a=+$('a').value,b=+$('b').value,[pw,ef]=$('p').value.split(',').map(Number);
+  if(!(k>0)||!(b>a)||a<0||b>100||!$('s').value||!$('e').value){$('out').textContent='Charge to has to be higher than the battery now.';$('cost').textContent='';if(!(k>0))$('out').textContent='Enter your battery size.';return}
+  const s=m($('s').value),e=m($('e').value),win=(((e-s)%1440+1440)%1440||1440)/60,add=(b-a)/100*k,need=add/(pw*ef),c=+$('c').value||0,r=+$('r').value||0;
+  const bill=add/ef,inside=Math.min(1,win/need);
+  if(need<=win){$('out').textContent='Yes. It takes '+hm(need)+', so starting at '+tf(s)+' it\'s done around '+tf(s+need*60)+'.';
+    $('cost').textContent='About '+money(bill*c)+' at the cheap rate, or '+money(bill*r)+' at the regular one'+(r>c?'. You save '+money(bill*(r-c))+'.':'.')}
+  else{const got=Math.floor(a+win*pw*ef/k*100);$('out').textContent='Not in one night. By '+tf(e)+' it gets to about '+got+'%. All of it takes '+hm(need)+'.';
+    const n=Math.ceil(need/win);$('cost').textContent='About '+money(bill*c)+' over '+n+' cheap nights, or '+money(bill*(inside*c+(1-inside)*r))+' if you let it run past '+tf(e)+'.'}
+}
+const q=new URLSearchParams(location.search).get('car');if(q){const o=[...$('car').options].find(o=>o.text.toLowerCase().includes(q.toLowerCase()));if(o)$('car').value=o.value,o.selected=true}
+for(const x of document.querySelectorAll('input,select'))x.addEventListener('input',go);go();
+</script>
+</body>
+</html>
