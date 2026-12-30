@@ -97,6 +97,10 @@ footer p { font-size:.95rem; max-width:none; margin:0; }
       <div class="f"><label for="pct">Battery</label><div class="unit p"><input type="text" inputmode="decimal" id="pct" placeholder="80"><span>%</span></div></div>
       <div class="f"><label for="range">Range shown</label><div class="unit"><input type="text" inputmode="decimal" id="range"><select id="du" aria-label="Distance unit"><option value="mi">mi</option><option value="km">km</option></select></div></div>
     </div>
+    <div class="f" id="odobox" hidden>
+      <label for="odo">Miles on it (optional)</label>
+      <input type="text" inputmode="numeric" id="odo" placeholder="45,000">
+    </div>
     <div class="f" style="margin-bottom:0">
       <label for="temp">Outside the last few days</label>
       <div class="unit"><input type="text" inputmode="text" id="temp"><select id="tu" aria-label="Temperature unit"><option value="F">°F</option><option value="C">°C</option></select></div>
@@ -127,10 +131,12 @@ function tempFactor(f){if(f<=CURVE[0][0])return CURVE[0][1];for(let i=1;i<CURVE.
 function years(n){const m=n.match(/^(\d{4})(?:[–-](\d{2}))?/);const a=+m[1];return[a,m[2]?Math.floor(a/100)*100+ +m[2]:a]}
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-–]/g,' ').replace(/\./g,'').replace(/volkswagen/g,'vw');
 function matches(n,q){const p=plain(n),[a,b]=years(n);return plain(q).split(' ').filter(Boolean).every(w=>p.includes(w)||(/^\d{4}$/.test(w)&&+w>=a&&+w<=b))}
-function check(newMi,make,pct,miles,f,year,now){
+// From owners' own readings of 51 Hyundai, Kia and Genesis EVs: miles take a little, quickly at first and then slowly.
+const milesFloor=o=>o>0?Math.round(100-4.2*Math.sqrt(o/10000)):100;
+function check(newMi,make,pct,miles,f,year,now,odo){
   if(!(pct>0&&pct<=100&&miles>0&&miles<=1000))return null;
   const full=miles/pct*100,tesla=make==='tesla',mild=tesla||f==null?full:full/tempFactor(f);
-  const of=Math.round(mild/newMi*100),age=Math.max(0,now-year),lo=Math.max(70,94-age*2),hi=Math.max(lo+4,100-age);
+  const of=Math.round(mild/newMi*100),age=Math.max(0,now-year),lo=Math.max(70,Math.min(94-age*2,milesFloor(odo))),hi=Math.max(lo+4,100-age);
   const v=pct<40?'more':of>=lo-5?'good':of>=lo-20?'low':'verylow',w=Math.max(0,Math.round(mild)-Math.round(full));
   return{full:Math.round(full),mild:Math.round(mild),of,lo,hi,v,weather:w,cold:w>=Math.round(mild)*.04,tesla}
 }
@@ -147,20 +153,23 @@ $('f').addEventListener('input',e=>{if(e.target.id!=='car')show()});
 function show(){
   const box=$('result'),p=num($('pct').value),r0=num($('range').value),t=num($('temp').value),km=$('du').value==='km';
   const used=document.querySelector('[name=who]:checked').value==='used';
+  $('odobox').hidden=!used;
   if(!car||p==null||r0==null||(!used&&t==null)){box.hidden=true;return}
   const f=t==null?null:$('tu').value==='C'?t*9/5+32:t,make=car[0].split(' ')[1].toLowerCase();
-  const r=check(car[1],make,p,km?r0/1.609344:r0,f,+$('year').value,new Date().getFullYear());
+  $('odobox').hidden=!used;$('odobox').querySelector('label').textContent=(km?'Kilometres':'Miles')+' on it (optional)';
+  const o0=used?num($('odo').value):null,odo=o0>0?(km?o0/1.609344:o0):0;
+  const r=check(car[1],make,p,km?r0/1.609344:r0,f,+$('year').value,new Date().getFullYear(),odo);
   if(!r){box.hidden=true;return}
   const d=m=>Math.round(km?m*1.609344:m)+(km?' km':' mi');
   let h,say,good=r.v==='good';
   if(r.v==='more'){h='Charge it more, then look again';say="Under 40% there isn't enough to go on."}
-  else if(good){h=r.cold&&!used?'It looks like the weather':'Nothing looks off';say=r.cold?"Take the weather out and the range is about what you'd expect for its age. It should come back when it's milder.":"The range is about what you'd expect for its age."}
+  else if(good){h=r.cold&&!used?'It looks like the weather':'Nothing looks off';say=r.cold?"Take the weather out and the range is about what you'd expect for its age. It should come back when it's milder.":"The range is about what you'd expect for its age"+(odo?' and miles':'')+'.'}
   else if(used){h=r.v==='low'?'Lower than usual':'Much lower than usual';say=r.v==='low'?'Fast driving or cold weather can do this. Ask for a battery health report before you agree on a price.':"Don't buy it without a battery health report."}
   else if(r.cold){h='More than just the weather';say="The weather explains some of it. Fast driving, short trips and low tires can do the rest. If it's still low on a mild week, have the battery checked."}
   else{h='Probably not the weather';say='Fast driving, short trips and low tires can do this. If it stays low, have the battery checked.'}
   if(r.tesla&&r.v!=='more')say+=" A Tesla shows rated range, which doesn't move with the weather, so the cold isn't counted here.";
   const row=(a,b)=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>';
-  box.innerHTML='<h2 class="'+(good?'good':'warn')+'">'+h+'</h2><p>'+say+'</p><dl>'+row('Full charge now','about '+d(r.full))+(r.weather?row('Weather is taking','about '+d(r.weather)):'')+(r.weather?row('On a mild day','about '+d(r.mild)):'')+row('When new',(car[2]?'about ':'')+d(car[1]))+(r.v==='more'?'':row('Compared with new',r.of+'%')+row('Usual for its age',r.lo+'–'+r.hi+'%'))+'</dl>'+
+  box.innerHTML='<h2 class="'+(good?'good':'warn')+'">'+h+'</h2><p>'+say+'</p><dl>'+row('Full charge now','about '+d(r.full))+(r.weather?row('Weather is taking','about '+d(r.weather)):'')+(r.weather?row('On a mild day','about '+d(r.mild)):'')+row('When new',(car[2]?'about ':'')+d(car[1]))+(r.v==='more'?'':row('Compared with new',r.of+'%')+row(odo?'Usual for its age and '+(km?'distance':'miles'):'Usual for its age',r.lo+'–'+r.hi+'%'))+'</dl>'+
   '<div class="app"><p>'+(used?'Buying it for road trips? My free iPhone app plans the charging stops for this exact car.':'I built a free iPhone app that plans your charging stops around the weather. With an OBD dongle it measures your battery health too.')+'</p><a class="get" href="https://apps.apple.com/app/id6850316163">Get Treated EV free</a></div>';
   box.hidden=false
 }
