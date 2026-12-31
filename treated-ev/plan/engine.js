@@ -48,7 +48,7 @@ function near(r,db,car,o,reach){
   for(const s of db.s){if(s[5]<50||!takes(car,s,o.adapter))continue;const p=[s[0]/1e4,s[1]/1e4],c=cells.get(Math.floor(p[0]/g)+','+Math.floor(p[1]/g));if(!c)continue;
     let d=1e9,k=0;for(const i of c)for(let j=Math.max(1,i-3);j<=Math.min(r.pts.length-1,i+3);j++){const a=r.pts[j-1],b=r.pts[j],q=Math.cos(p[0]*R),ax=(p[1]-a[1])*q,ay=p[0]-a[0],bx=(b[1]-a[1])*q,by=b[0]-a[0],l=bx*bx+by*by,t=l?Math.min(1,Math.max(0,(ax*bx+ay*by)/l)):0,e=flat(p,[a[0]+by*t,a[1]+(b[1]-a[1])*t]);if(e<d){d=e;k=r.cum[j-1]+(r.cum[j]-r.cum[j-1])*t}}
     if(d>reach||k<1||k>r.miles-1)continue;
-    const brg=bearing(at(r,Math.max(0,k-4)),at(r,Math.min(r.miles,k+4))),dir=/\b(north|south|east|west)[ -]?b(?:oun)?d\b/i.exec(s[2])||/\b(N|S|E|W)B\b/.exec(s[2])||/\b(north|south|east|west)(?:ern)? (?:service|travel) (?:plaza|area|center)/i.exec(s[2]);let wrong=false;
+    const brg=bearing(at(r,Math.max(0,k-4)),at(r,Math.min(r.miles,k+4))),dir=/\b(north|south|east|west)[ -]?b(?:oun)?d\b/i.exec(s[2])||/(?<!, )\b(N|S|E|W)B\b/.exec(s[2])||/\b(north|south|east|west)(?:ern)? (?:service|travel) (?:plaza|area|center)/i.exec(s[2]);let wrong=false;
     if(dir){const want={n:0,e:90,s:180,w:270}[dir[1][0].toLowerCase()],a=Math.abs((brg-want+540)%360-180);wrong=a>100}
     // A plaza on the other side of the highway: there's no way across to it.
     if(wrong)continue;
