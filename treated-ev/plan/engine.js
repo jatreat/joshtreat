@@ -80,13 +80,13 @@ function search(r,u,C,tab,o){
     let any=false;for(let s=0;s<=100;s++)if(cost[i][s]<1e8){any=true;break}if(!any)continue;
     for(let j=i+1;j<=last;j++){const b=nodes[j];if(i&&b.mile-a.mile<1&&j!==last)continue;
       const need=u.between(a.mile,b.mile)+(a.extra+b.extra)/2*u.base;if(need>100-FLOOR)break;
-      const hard=j===last?FLOOR+1:FLOOR;
-      for(let s=FLOOR;s<=100;s++){const c0=cost[i][s];if(c0>=1e8)continue;
+      const hard=j===last?11:FLOOR;
+      for(let s=11;s<=100;s++){const c0=cost[i][s];if(c0>=1e8)continue;
         const outs=i?[Math.min(100,Math.max(s+3,Math.ceil(need+AIM))),80,90]:[s];
         for(let q=0;q<outs.length;q++){const to=outs[q];if(i&&(to<s+3))continue;if(q&&to<=outs[0])continue;const arr=to-need;if(arr<hard)continue;
           const A=Math.floor(arr);let c=c0;
-          if(i)c+=t[to]-t[s]+5+a.pen+Math.max(0,to-80)*.8+Math.max(0,to-90)*1.5+Math.max(0,s-(AIM+5))*.6;
-          c+=Math.max(0,AIM-arr)*1.1;
+          if(i)c+=t[to]-t[s]+9+a.pen+Math.max(0,to-80)*.8+Math.max(0,to-90)*1.5+Math.max(0,s-(AIM+5))*.6;
+          c+=Math.max(0,AIM-arr)*1.1+Math.max(0,15-arr)*2;
           if(c<cost[j][A]){cost[j][A]=c;from[j][A]=[i,s,to]}}}}}
   let e=-1,m=1e9;for(let s=0;s<=100;s++)if(cost[last][s]<m){m=cost[last][s];e=s}if(e<0)return null;
   const out=[];let j=last,s=e;while(j){const f=from[j][s];if(f[0])out.unshift({c:nodes[f[0]],to:f[2]});j=f[0];s=f[1]}return out}
