@@ -111,7 +111,7 @@ function speeds(x){
   const rows=all.map(v=>{const p=EV.plan(x.r,x.db,car,{...x.o,pace:v});return p.ok?{v,min:total(p,v),stops:p.stops.length}:null}).filter(Boolean);if(!rows.length)return null;
   const n=base.stops.length,fewer=rows.filter(q=>q.v<mine&&q.stops<n).sort((a,c)=>c.v-a.v)[0],up=rows.find(q=>q.v>mine);
   const drive=up?x.o.at(mine)-x.o.at(up.v):0,back=up?Math.round(drive-(b-up.min)):0;
-  const say=fewer?`Slow down a little and you'd skip ${n-fewer.stops>1?(n-fewer.stops)+' stops':'a stop'}.`:up&&back>=3&&back<drive?`Going faster saves less than you'd think: the extra charging takes back about ${back} min.`:up&&back>=drive&&drive>=3?"Going faster doesn't get you there any sooner on this one.":null;
+  const say=fewer?`Slow down a little and you'd skip ${n-fewer.stops>1?(n-fewer.stops)+' stops':'a stop'}.`:up&&back>=3&&back<drive?`Going faster saves less than you'd think: the extra charging takes back about ${back} min.`:up&&back>=drive&&drive>=3?"Going faster doesn't get you there any sooner on this one.":n?"What if you drove it faster or slower?":null;
   if(!say)return null;
   const d=el('div','pro');d.append(el('span','tag','PRO'),el('h3','',say),el('p','',IOS===null?'Compare Speeds in Treated EV Pro shows the time, stops and charging cost at each one. It\'s on iPhone and iPad.':'Compare Speeds in Treated EV Pro shows this drive at each speed: the time, the stops and what the charging costs.'));return d}
 function app(x){
