@@ -88,7 +88,7 @@ function show(p,x){
   if(!p.ok){R.append(el('h2','big',"I couldn't find a way to do that one."),el('p','','There\'s a stretch on this drive with no fast charger your car can reach'+(x.o.adapter||car.tesla?'.':'. If you carry a NACS adapter, tick the box and try it again, since it opens up a lot more Superchargers.')));R.append(app(x));go(R);return}
   const n=p.stops.length;
   R.append(el('p','sub',`${x.A.name} to ${x.B.name} · ${short}`),el('h2','big',n?`${n} stop${n>1?'s':''}, ${time(p.stops.reduce((a,s)=>a+s.mins,0))} of charging`:'No charging stop needed'));
-  const g=el('div','nums');for(const[a,b]of[[D(x.d.miles),'drive'],[time(p.minutes).replace(' hr','h').replace(' min','m'),'door to door'],[p.end+'%','at the end']]){const q=el('div');q.append(el('b','',a),el('span','',b));g.append(q)}R.append(g,chart(p,x));
+  const g=el('div','nums');for(const[a,b]of[[D(x.d.miles),'drive'],[time(p.minutes).replace(' hr','h').replace(' min','m'),'total'],[p.end+'%','at the end']]){const q=el('div');q.append(el('b','',a),el('span','',b));g.append(q)}R.append(g,chart(p,x));
   const ul=el('ul','stops');
   p.stops.forEach((s,i)=>{const li=el('li'),h=el('div','n');h.append(el('span','',title(s.c)),el('span','',`${s.mins} min`));li.append(h,el('p','',[where(s.c),s.c.s[6]+(s.c.s[6]===1?' stall':' stalls'),s.c.s[5]+' kW'].filter(Boolean).join(' · ')),el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));
     if(s.backup){const b=s.backup;li.append(el('p','full',`If it's full: ${title(b.c)}${where(b.c)&&!title(b.c).includes(where(b.c))?' in '+where(b.c):''}, ${b.d<.6?'right nearby':'about '+D(b.d)+(b.back?' back':' away')}. You'd have ${b.left}%.`))}
