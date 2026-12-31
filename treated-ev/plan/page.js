@@ -11,12 +11,20 @@ const carsP=load('cars.json').then(a=>a.map(EV.car)),dbP=()=>dbP.p||(dbP.p=load(
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 
 // ---- places and roads
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-–]/g,' ').replace(/\./g,'').replace(/volkswagen/g,'vw');
 const apple=MAPKIT_TOKEN?new Promise((ok,no)=>{const s=el('script');s.src='https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js';s.crossOrigin='anonymous';s.async=true;s.dataset.callback='__mk';s.dataset.libraries='services';s.dataset.token=MAPKIT_TOKEN;window.__mk=()=>ok(window.mapkit);s.onerror=no;document.head.append(s)}):null;
-async function suggest(q,signal){
+const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',AB:'Alberta',BC:'British Columbia',MB:'Manitoba',NB:'New Brunswick',NL:'Newfoundland and Labrador',NS:'Nova Scotia',ON:'Ontario',PE:'Prince Edward Island',QC:'Quebec',SK:'Saskatchewan',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut'};
+const townsP=()=>townsP.p||(townsP.p=load('places.json').then(a=>a.map(x=>({name:x[0],st:x[1],p:[x[2],x[3]],k:plain(x[0]).replace(/^saint /,'st '),t:' '+x[1].toLowerCase()+' '+plain(ST[x[1]]||'')}))).catch(e=>{townsP.p=null;throw e}));
+// Towns come from a list on this page, biggest first: "Naples, FL", "naples florida" and "Nap" all find it.
+async function towns(q){const L=await townsP(),[n,...rest]=q.split(','),k=plain(n).trim().replace(/^saint /,'st '),tail=plain(rest.join(' ')).trim(),hit=(x,name,st)=>x.k.startsWith(name)&&(!st||x.t.includes(' '+st)),out=x=>({name:x.name.replace(/^New York City$/,'New York').replace(/^Washington$/,x.st==='DC'?'Washington, DC':'Washington'),sub:x.st==='DC'?'':ST[x.st]||x.st,p:x.p,get:async()=>x.p});
+  let r=L.filter(x=>hit(x,k,tail));
+  if(!tail&&k.includes(' ')){const w=k.split(' ');for(let i=w.length-1;i>0&&r.length<6;i--)r=r.concat(L.filter(x=>x.k===w.slice(0,i).join(' ')&&x.t.includes(' '+w.slice(i).join(' '))))}
+  const e=r.filter(x=>x.k===k);return[...new Set(e.slice(0,3).concat(r))].slice(0,6).map(out)}
+async function suggest(q){
+  const t=await towns(q).catch(()=>[]);if(t.length&&!/^\d/.test(q))return t;
   if(apple){const mk=await apple,se=new mk.Search({region:new mk.CoordinateRegion(new mk.Coordinate(44,-96),new mk.CoordinateSpan(40,80)),includePointsOfInterest:true});
     return new Promise((ok,no)=>se.autocomplete(q,(e,d)=>e?no(e):ok(d.results.filter(r=>r.coordinate||r.completionUrl).slice(0,6).map(r=>({name:r.displayLines[0],sub:r.displayLines[1]||'',get:()=>new Promise((y,n)=>{if(r.coordinate)return y([r.coordinate.latitude,r.coordinate.longitude]);se.search(r,(e2,d2)=>e2||!d2.places.length?n(e2||Error('none')):y([d2.places[0].coordinate.latitude,d2.places[0].coordinate.longitude]))})})))))}
-  const d=await(await fetch('https://photon.komoot.io/api/?limit=12&lang=en&bbox=-170,18,-50,72&q='+encodeURIComponent(q),{signal})).json(),seen=new Set();
-  return d.features.filter(f=>['US','CA'].includes(f.properties.countrycode)).map(f=>{const p=f.properties,street=p.street&&p.name!==p.street?[p.housenumber,p.street].filter(Boolean).join(' '):'';return{name:p.name||[p.housenumber,p.street].filter(Boolean).join(' '),sub:[street,p.city&&p.city!==p.name?p.city:'',p.state,p.countrycode==='CA'?'Canada':''].filter(Boolean).join(', '),get:async()=>[f.geometry.coordinates[1],f.geometry.coordinates[0]]}}).filter(x=>{const k=x.name+x.sub;return x.name&&!seen.has(k)&&seen.add(k)}).slice(0,6)}
+  return[]}
 async function directions(a,b){
   if(apple){const mk=await apple;const r=await new Promise((ok,no)=>new mk.Directions().route({origin:new mk.Coordinate(a[0],a[1]),destination:new mk.Coordinate(b[0],b[1]),transportType:mk.Directions.Transport.Automobile},(e,d)=>e?no(e):ok(d.routes[0])));if(!r)throw Error('noroute');
     return{pts:r.polyline.points.flat().map(p=>[p.latitude,p.longitude]),miles:r.distance/1609.344,minutes:r.expectedTravelTime/60}}
@@ -41,7 +49,6 @@ async function weather(r,minutes,leave){const n=Math.max(1,Math.min(8,Math.round
   if(got.every(x=>!x))return null;return got.map((x,i)=>x||got.slice(i).find(Boolean)||got.slice(0,i).reverse().find(Boolean))}
 
 // ---- the form
-const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-–]/g,' ').replace(/\./g,'').replace(/volkswagen/g,'vw');
 const years=n=>{const m=n.match(/^(\d{4})(?:[–-](\d{2}))?/);if(!m)return[0,9999];const a=+m[1];return[a,m[2]?Math.floor(a/100)*100+ +m[2]:a]};
 const fits=(n,q)=>{const p=plain(n),[a,b]=years(n);return plain(q).split(' ').filter(Boolean).every(w=>p.includes(w)||(/^\d{4}$/.test(w)&&+w>=a&&+w<=b))};
 let car=null;const place={a:null,b:null};
@@ -49,8 +56,8 @@ function options(ul,items,pick){ul.innerHTML='';for(const x of items){const li=e
 function pickCar(c){car=c;$('car').value=c.name;$('cl').hidden=true;$('none').hidden=true;$('adbox').hidden=c.port===1&&!c.tesla;$('ad').checked=false;$('adt').textContent=c.tesla?'I carry a CCS adapter':'I carry a NACS adapter for Superchargers'}
 $('car').addEventListener('input',async()=>{car=null;$('adbox').hidden=true;const q=$('car').value.trim(),cars=await carsP;if(q!==$('car').value.trim())return;const hits=q.length<2?[]:cars.filter(c=>fits(c.name,q)).sort((a,b)=>years(b.name)[1]-years(a.name)[1]);options($('cl'),hits.slice(0,8),pickCar);$('none').hidden=q.length<2||hits.length>0});
 for(const k of['a','b']){const inp=$(k),ul=$(k+'l');let t,run=0;
-  inp.addEventListener('input',()=>{place[k]=null;clearTimeout(t);const q=inp.value.trim(),me=++run;if(q.length<3){ul.hidden=true;return}
-    t=setTimeout(async()=>{try{const r=await suggest(q);if(me===run)options(ul,r,async x=>{run++;inp.value=x.name+(x.sub?', '+x.sub:'');ul.hidden=true;place[k]={name:x.name,p:null,get:x.get};try{place[k].p=await x.get()}catch(e){}})}catch(e){}},300)});}
+  inp.addEventListener('input',()=>{place[k]=null;clearTimeout(t);const q=inp.value.trim(),me=++run;if(q.length<2){ul.hidden=true;return}
+    t=setTimeout(async()=>{try{const r=await suggest(q);if(me===run)options(ul,r,async x=>{run++;inp.value=x.name+(x.sub?', '+x.sub:'');ul.hidden=true;place[k]={name:x.name,p:null,get:x.get};try{place[k].p=await x.get()}catch(e){}})}catch(e){}},apple?250:60)});}
 async function settle(k){if(place[k]){if(!place[k].p)place[k].p=await place[k].get();return place[k]}const q=$(k).value.trim();if(q.length<2)return null;const r=await suggest(q);if(!r.length)return null;$(k).value=r[0].name+(r[0].sub?', '+r[0].sub:'');$(k+'l').hidden=true;return place[k]={name:r[0].name,p:await r[0].get()}}
 
 $('f').addEventListener('submit',e=>{e.preventDefault();run()});
@@ -102,7 +109,7 @@ function chart(p,x){const W=640,H=190,l=42,r=10,t=22,b=26,M=x.d.miles,X=m=>l+(W-
   for(const q of p.stops)s.append(S('circle',{cx:X(q.c.mile),cy:Y(q.arrive),r:4.5,fill:'#FFC04D'}),S('text',{x:X(q.c.mile),y:Y(q.to)-7,'text-anchor':X(q.c.mile)>W-60?'end':'middle',fill:'#FFC04D'},q.to+'%'));
   s.append(S('circle',{cx:X(M),cy:Y(p.end),r:4.5,fill:'#5FD38A'}),S('text',{x:l,y:H-6,fill:'#B4B4BB'},x.A.name.slice(0,24)),S('text',{x:W-r,y:H-6,'text-anchor':'end',fill:'#B4B4BB'},x.B.name.slice(0,24)));return s}
 
-$('src').textContent='Chargers: US Department of Energy station list, Dec 31, 2026. Weather: National Weather Service. Hills: Terrain Tiles. '+(apple?'Roads: Apple Maps.':'Roads and places: © OpenStreetMap contributors, OSRM, Photon.')+' Your start and end go to the map and weather services to work out the drive. This site doesn\'t save them.';
+$('src').textContent='Chargers: US Department of Energy station list, Dec 31, 2026. Weather: National Weather Service. Hills: Terrain Tiles. '+(apple?'Roads: Apple Maps.':'Roads: © OpenStreetMap contributors, OSRM.')+' Towns: GeoNames (CC BY 4.0).'+' Your start and end go to the map and weather services to work out the drive. This site doesn\'t save them.';
 // A link someone shared opens straight to their trip.
 {const q=new URLSearchParams(location.hash.slice(1)),cars=await carsP.catch(()=>[]),c=cars.find(c=>c.id===q.get('c'));if(c)pickCar(c);
  const raw=/(?:^|&)t=([^&]+)/.exec(location.hash.slice(1));const t=raw?raw[1].split(';').map(s=>/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(.{1,200})$/.exec(s)):[];
