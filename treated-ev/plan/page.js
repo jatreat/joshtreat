@@ -74,9 +74,11 @@ async function run(){
     if(d.miles<2){say("Those two are right next to each other.");return}
     const r=EV.road(d.pts,d.miles),w=$('w').value,leave=w==='tom'?new Date(new Date().setHours(33,0,0,0)).getTime():Date.now();
     const pace=+$('v').value,[db,h,wea]=await Promise.all([dbP(),heights(r).catch(()=>null),w==='now'||w==='tom'?weather(r,d.minutes,leave).catch(()=>null):[{f:+w}]]);
-    const mph=d.miles/(d.minutes/60),drive=d.minutes;
-    const o={minutes:drive,pace,start:+$('s').value,adapter:$('ad').checked,heights:h,weather:wea};
-    show(EV.plan(r,db,car,o),{A,B,d,w,wea,h,o,r,db});
+    const mph=d.miles/(d.minutes/60),hw=mph>=55?.9:mph>=45?.6:.2,drive=d.minutes,at=v=>drive*(1-hw+hw*75/v);
+    const o={minutes:drive,at,pace,start:+$('s').value,adapter:$('ad').checked,heights:h,weather:wea};
+    const p=EV.plan(r,db,car,o);
+    if(p.ok)p.minutes+=at(pace)-drive;
+    show(p,{A,B,d,w,wea,h,o,r,db});
     history.replaceState(null,'','#c='+encodeURIComponent(car.id)+'&t='+[A,B].map(x=>x.p.map(n=>n.toFixed(3)).join(',')+','+encodeURIComponent(x.name).replace(/[.!~*'();]/g,c=>'%'+c.charCodeAt(0).toString(16))).join(';')+'&s='+o.start+'&v='+pace+'&w='+w+(o.adapter?'&ad=1':''));
   }catch(e){console.log(e);say(e.message==='noroute'?"There's no road between those two.":"That didn't load. Check your connection and try it again.")}
   finally{busy=false;$('go').disabled=false;$('go').textContent='Show my stops'}
@@ -90,16 +92,37 @@ function show(p,x){
   R.append(el('p','sub',`${x.A.name} to ${x.B.name} · ${short}`),el('h2','big',n?`${n} stop${n>1?'s':''}, ${time(p.stops.reduce((a,s)=>a+s.mins,0))} of charging`:'No charging stop needed'));
   const g=el('div','nums');for(const[a,b]of[[D(x.d.miles),'drive'],[time(p.minutes).replace(' hr','h').replace(' min','m'),'total'],[p.end+'%','at the end']]){const q=el('div');q.append(el('b','',a),el('span','',b));g.append(q)}R.append(g,chart(p,x));
   const ul=el('ul','stops');
-  p.stops.forEach((s,i)=>{const li=el('li'),h=el('div','n');h.append(el('span','',title(s.c)),el('span','',`${s.mins} min`));li.append(h,el('p','',[where(s.c),s.c.s[6]+(s.c.s[6]===1?' stall':' stalls'),s.c.s[5]+' kW'].filter(Boolean).join(' · ')),el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));
-    if(s.backup){const b=s.backup;li.append(el('p','full',`If it's full: ${title(b.c)}${where(b.c)&&!title(b.c).includes(where(b.c))?' in '+where(b.c):''}, ${b.d<.6?'right nearby':'about '+D(b.d)+(b.back?' back':' away')}. You'd have ${b.left}%.`))}
+  p.stops.forEach((s,i)=>{const li=el('li'),h=el('div','n'),shut=i>0&&IOS!==null;h.append(el('span','',shut?`Stop ${i+1} · ${s.c.s[3]||where(s.c)}`:title(s.c)),el('span','',`${s.mins} min`));if(shut){li.append(h,el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));ul.append(li);return}
+    li.append(h,el('p','',[where(s.c),s.c.s[6]+(s.c.s[6]===1?' stall':' stalls'),s.c.s[5]+' kW'].filter(Boolean).join(' · ')),el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));
     ul.append(li)});
   const li=el('li'),h=el('div','n end');h.append(el('span','',x.B.name),el('span','',p.end+'%'));li.append(h);ul.append(li);R.append(ul);
+  if(n>1&&IOS!==null){const q=el('p','full',`Want the exact charger for stop${n>2?'s 2 to '+n:' 2'}? Plan this drive in the app. That part's free.`);R.append(q)}
+  const sp=speeds(x);if(sp)R.append(sp);
   const bits=[];if(x.wea&&x.w!=='65'){const t=x.wea.map(q=>q.f),lo=Math.min(...t),hi=Math.max(...t),T=f=>KM?Math.round((f-32)/1.8)+'°C':Math.round(f)+'°F';bits.push(`Figured for ${lo===hi?T(lo):T(lo)+' to '+T(hi)} on the way`)}else if(!x.wea)bits.push("The forecast wasn't available, so this is for a mild day");else bits.push('Figured for a mild day');
   if(!x.h)bits.push("hills aren't counted this time");R.append(el('p','hint',bits.join('; ')+'.'),app(x));go(R)}
 function go(R){R.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
-function app(x){const d=el('div','app'),a=el('a','get','Get the app free'),b=el('button','share','Copy a link to this trip'),ac=el('div','acts');a.href='https://apps.apple.com/app/id6850316163';b.type='button';
+// iPhone or iPad: true. A computer: false. Android: null, where there's no app to send anyone to, so nothing is held back.
+const UA=navigator.userAgent,IOS=/Android/i.test(UA)?null:/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const STORE='https://apps.apple.com/app/id6850316163';
+// The same drive slower and faster. The app's Pro shows each one; this only says whether it's worth a look.
+function speeds(x){
+  const mine=x.o.pace,all=[65,70,75,80].filter(v=>Math.abs(v-mine)>=4);
+  const base=EV.plan(x.r,x.db,car,x.o);if(!base.ok)return null;const total=(p,v)=>p.minutes-x.o.minutes+x.o.at(v),b=total(base,mine);
+  const rows=all.map(v=>{const p=EV.plan(x.r,x.db,car,{...x.o,pace:v});return p.ok?{v,min:total(p,v),stops:p.stops.length}:null}).filter(Boolean);if(!rows.length)return null;
+  const quick=rows.filter(q=>b-q.min>=5).sort((a,c)=>a.min-c.min)[0],fewer=rows.filter(q=>q.stops<base.stops.length).sort((a,c)=>a.min-c.min)[0];
+  const say=quick&&fewer&&quick.v===fewer.v?`Another speed gets you there about ${time(b-quick.min)} sooner with fewer stops.`:quick?`Another speed gets you there about ${time(b-quick.min)} sooner, even with the charging.`:fewer?`Another speed skips ${base.stops.length-fewer.stops>1?(base.stops.length-fewer.stops)+' stops':'a stop'}.`:null;
+  if(!say)return null;
+  const d=el('div','pro');d.append(el('span','tag','PRO'),el('h3','',say),el('p','',IOS===null?'Compare Speeds in Treated EV Pro shows the time, stops and charging cost at each one. It\'s on iPhone and iPad.':'Compare Speeds in Treated EV Pro shows which one, with the time, stops and charging cost at each.'));return d}
+function app(x){
+  const d=el('div','app'),b=el('button','share','Copy a link to this trip'),ac=el('div','acts');b.type='button';
   b.onclick=async()=>{const u=location.href;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'EV trip',url:u});return}await navigator.clipboard.writeText(u);b.textContent='Copied'}catch(e){if(e.name!=='AbortError')b.textContent='Copy it from the address bar'}setTimeout(()=>b.textContent='Copy a link to this trip',2500)};
-  ac.append(a,b);d.append(el('h3','','Take it with you'),el('p','','Treated EV for iPhone re-plans as you drive, shows how close the plan was when you get there and keeps an eye on your battery\'s health.'),ac);return d}
+  if(IOS===null){d.append(el('p','','Treated EV is only on iPhone and iPad for now.'),b);return d}
+  d.append(el('h3','','Try Pro free for 7 days'));
+  const l=el('ul','perks');for(const t of['Compare speeds on any trip: time, stops and cost','A graph of every charge, so you can see if you got what you paid for','Every drive and charge, by day','Range and efficiency tests for your own car'])l.append(el('li','',t));
+  const a=el('a','get','Get Treated EV');a.href=STORE;ac.append(a,b);
+  d.append(l,ac,el('p','fine','The free trial comes with the yearly plan. After 7 days it\'s $24.99 a year unless you cancel, or skip the trial and pay $2.99 a month. US prices. The app is free to download, and so is planning trips in it.'));
+  if(IOS){const o=el('a','','Already have it? Open this trip');const e=encodeURIComponent(x.B.name).replace(/[.!~*'();]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());o.href='treatedbattery://trip?p='+x.B.p.map(n=>n.toFixed(4)).join(',')+','+e;const p=el('p');p.style.margin='1rem 0 0';p.append(o);d.append(p)}
+  return d}
 function chart(p,x){const W=Math.max(300,Math.min(640,document.querySelector('main').clientWidth-90)),H=W<450?165:190,l=42,r=10,t=22,b=26,M=x.d.miles,X=m=>l+(W-l-r)*m/M,Y=v=>t+(H-t-b)*(1-v/100),ns='http://www.w3.org/2000/svg',S=(k,a,tx)=>{const e=document.createElementNS(ns,k);for(const i in a)e.setAttribute(i,a[i]);if(tx!=null)e.textContent=tx;return e};
   const s=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart',role:'img','aria-label':'Battery level along the drive: '+p.stops.map(q=>`down to ${q.arrive}%, charged to ${q.to}%`).concat(`${p.end}% at the end`).join('; ')});
   for(const v of[0,50,100])s.append(S('line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#2C2C30'}),S('text',{x:l-7,y:Y(v)+4,'text-anchor':'end',fill:'#B4B4BB'},v+'%'));
