@@ -109,10 +109,11 @@ function speeds(x){
   const mine=x.o.pace,all=[65,70,75,80].filter(v=>Math.abs(v-mine)>=4);
   const base=EV.plan(x.r,x.db,car,x.o);if(!base.ok)return null;const total=(p,v)=>p.minutes-x.o.minutes+x.o.at(v),b=total(base,mine);
   const rows=all.map(v=>{const p=EV.plan(x.r,x.db,car,{...x.o,pace:v});return p.ok?{v,min:total(p,v),stops:p.stops.length}:null}).filter(Boolean);if(!rows.length)return null;
-  const quick=rows.filter(q=>b-q.min>=5).sort((a,c)=>a.min-c.min)[0],fewer=rows.filter(q=>q.stops<base.stops.length).sort((a,c)=>a.min-c.min)[0];
-  const say=quick&&fewer&&quick.v===fewer.v?`Another speed gets you there about ${time(b-quick.min)} sooner with fewer stops.`:quick?`Another speed gets you there about ${time(b-quick.min)} sooner, even with the charging.`:fewer?`Another speed skips ${base.stops.length-fewer.stops>1?(base.stops.length-fewer.stops)+' stops':'a stop'}.`:null;
+  const n=base.stops.length,fewer=rows.filter(q=>q.v<mine&&q.stops<n).sort((a,c)=>c.v-a.v)[0],up=rows.find(q=>q.v>mine);
+  const drive=up?x.o.at(mine)-x.o.at(up.v):0,back=up?Math.round(drive-(b-up.min)):0;
+  const say=fewer?`Slow down a little and you'd skip ${n-fewer.stops>1?(n-fewer.stops)+' stops':'a stop'}.`:up&&back>=3&&back<drive?`Going faster saves less than you'd think: the extra charging takes back about ${back} min.`:up&&back>=drive&&drive>=3?"Going faster doesn't get you there any sooner on this one.":null;
   if(!say)return null;
-  const d=el('div','pro');d.append(el('span','tag','PRO'),el('h3','',say),el('p','',IOS===null?'Compare Speeds in Treated EV Pro shows the time, stops and charging cost at each one. It\'s on iPhone and iPad.':'Compare Speeds in Treated EV Pro shows which one, with the time, stops and charging cost at each.'));return d}
+  const d=el('div','pro');d.append(el('span','tag','PRO'),el('h3','',say),el('p','',IOS===null?'Compare Speeds in Treated EV Pro shows the time, stops and charging cost at each one. It\'s on iPhone and iPad.':'Compare Speeds in Treated EV Pro shows this drive at each speed: the time, the stops and what the charging costs.'));return d}
 function app(x){
   const d=el('div','app'),b=el('button','share','Copy a link to this trip'),ac=el('div','acts');b.type='button';
   b.onclick=async()=>{const u=location.href;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'EV trip',url:u});return}await navigator.clipboard.writeText(u);b.textContent='Copied'}catch(e){if(e.name!=='AbortError')b.textContent='Copy it from the address bar'}setTimeout(()=>b.textContent='Copy a link to this trip',2500)};
