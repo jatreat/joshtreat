@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a crew on Treated Ski</title>
+<meta name="description" content="You've been invited to a crew on Treated Ski: see who's skied the most today and find each other on the mountain.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<style>
+:root { --night:#0C1B2A; --blue:#0F4FB8; --sky:#7FB2F5; --ice:#B4C6D6; --amber:#FFB26B; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; background:var(--night); color:#fff; font-family:-apple-system, "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.5; -webkit-font-smoothing:antialiased; display:flex; align-items:center; justify-content:center; }
+main { width:100%; max-width:26rem; padding:2rem 1.4rem 3rem; }
+.kicker { color:var(--ice); font-weight:600; font-size:.95rem; margin:0 0 .3rem; }
+h1 { font-size:1.9rem; line-height:1.15; margin:0 0 .8rem; letter-spacing:-.01em; }
+p { color:var(--ice); margin:0 0 1.1rem; }
+.code { font-family:ui-monospace, Menlo, monospace; font-size:2rem; font-weight:700; letter-spacing:.22em; color:var(--amber); margin:.2rem 0 1.4rem; }
+a.btn { display:block; text-align:center; text-decoration:none; font-weight:700; font-size:1.1rem; padding:1rem; border-radius:15px; margin:0 0 .8rem; }
+a.go { background:#fff; color:var(--night); }
+a.get { background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.45); }
+.small { font-size:.92rem; color:var(--ice); margin-top:1.4rem; }
+.small a { color:var(--sky); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Treated Ski</p>
+  <div id="ok" hidden>
+    <h1>You're invited to a crew</h1>
+    <p>See who's skied the most today, and find each other on the mountain with lift-and-trail directions.</p>
+    <p class="kicker">Crew code</p>
+    <div class="code" id="code"></div>
+    <a class="btn go" id="open" href="#">Join in Treated Ski</a>
+    <a class="btn get" href="https://testflight.apple.com/join/N6SHnyXT">Don't have the app? Get it</a>
+    <p class="small">Got the app but the button did nothing? Open Treated Ski, go to the Crew tab and type the code.</p>
+  </div>
+  <div id="bad" hidden>
+    <h1>This invite link is missing its code</h1>
+    <p>Ask your friend to send it again from the Crew tab in Treated Ski.</p>
+    <a class="btn get" href="/treated-ski/">About Treated Ski</a>
+  </div>
+  <p class="small">The code stays in your browser. It is not sent to this website. <a href="/treated-ski/privacy/">Privacy</a></p>
+</main>
+<script>
+(function () {
+  var raw = (location.hash || "").slice(1).toUpperCase();
+  var ok = /^(?:[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}|[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8})$/.test(raw);
+  document.getElementById(ok ? "ok" : "bad").hidden = false;
+  if (!ok) return;
+  document.getElementById("code").textContent = raw;
+  document.getElementById("open").href = "treatedski://crew/" + raw;
+})();
+</script>
+</body>
+</html>
