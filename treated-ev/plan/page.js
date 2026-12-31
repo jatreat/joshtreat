@@ -3,7 +3,7 @@
 const MAPKIT_TOKEN='';
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const KM=/-(CA|GB|AU)$/.test(navigator.language||''),D=m=>Math.round(KM?m*1.609344:m).toLocaleString('en-US')+(KM?' km':' mi');
-const time=m=>{m=Math.round(m/5)*5;const h=Math.floor(m/60);return h?h+' hr'+(m%60?' '+m%60+' min':''):m+' min'};
+const time=m=>{m=m<60?Math.round(m):Math.round(m/5)*5;const h=Math.floor(m/60);return h?h+' hr'+(m%60?' '+m%60+' min':''):m+' min'};
 for(let p=100;p>=20;p-=5)$('s').add(new Option(p+'%',p));$('s').value=90;
 for(const v of[60,65,70,75,80,85])$('v').add(new Option(KM?Math.round(v*1.609344/5)*5+' km/h':v+' mph',v));$('v').value=75;
 const load=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()});
@@ -80,7 +80,7 @@ function show(p,x){
   const R=$('r');R.innerHTML='';R.hidden=false;const short=car.name.replace(/^\d{4}(–\d{2})? /,'');
   if(!p.ok){R.append(el('h2','big',"I couldn't find a way to do that one."),el('p','','There\'s a stretch on this drive with no fast charger your car can reach'+(x.o.adapter||car.tesla?'.':'. If you carry a NACS adapter, tick the box and try it again, since it opens up a lot more Superchargers.')));R.append(app(x));go(R);return}
   const n=p.stops.length;
-  R.append(el('p','sub',`${x.A.name} to ${x.B.name} · ${short}`),el('h2','big',n?`${n} stop${n>1?'s':''}, ${time(p.charge)} of charging`:'No charging stop needed'));
+  R.append(el('p','sub',`${x.A.name} to ${x.B.name} · ${short}`),el('h2','big',n?`${n} stop${n>1?'s':''}, ${time(p.stops.reduce((a,s)=>a+s.mins,0))} of charging`:'No charging stop needed'));
   const g=el('div','nums');for(const[a,b]of[[D(x.d.miles),'drive'],[time(p.minutes),'door to door'],[p.end+'%','left at the end']]){const q=el('div');q.append(el('b','',a),el('span','',b));g.append(q)}R.append(g,chart(p,x));
   const ul=el('ul','stops');
   p.stops.forEach((s,i)=>{const li=el('li'),h=el('div','n');h.append(el('span','',title(s.c)),el('span','',`${s.mins} min`));li.append(h,el('p','',[where(s.c),s.c.s[6]+(s.c.s[6]===1?' stall':' stalls'),s.c.s[5]+' kW'].filter(Boolean).join(' · ')),el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));
@@ -90,10 +90,10 @@ function show(p,x){
   const bits=[];if(x.wea&&x.w!=='65'){const t=x.wea.map(q=>q.f),lo=Math.min(...t),hi=Math.max(...t),T=f=>KM?Math.round((f-32)/1.8)+'°C':Math.round(f)+'°F';bits.push(`Figured for ${lo===hi?T(lo):T(lo)+' to '+T(hi)} on the way`)}else if(!x.wea)bits.push("The forecast wasn't available, so this is for a mild day");else bits.push('Figured for a mild day');
   if(!x.h)bits.push("hills aren't counted this time");R.append(el('p','hint',bits.join('; ')+'.'),app(x));go(R)}
 function go(R){R.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
-function app(x){const d=el('div','app'),a=el('a','get','Get the app free'),b=el('button','share','Copy a link to this trip'),ac=el('div','acts');a.href='https://apps.apple.com/app/apple-store/id6850316163?ct=web-planner&mt=8';b.type='button';
+function app(x){const d=el('div','app'),a=el('a','get','Get the app free'),b=el('button','share','Copy a link to this trip'),ac=el('div','acts');a.href='https://apps.apple.com/app/id6850316163';b.type='button';
   b.onclick=async()=>{const u=location.href;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'EV trip',url:u});return}await navigator.clipboard.writeText(u);b.textContent='Copied'}catch(e){if(e.name!=='AbortError')b.textContent='Copy it from the address bar'}setTimeout(()=>b.textContent='Copy a link to this trip',2500)};
   ac.append(a,b);d.append(el('h3','','Take it with you'),el('p','','Treated EV for iPhone re-plans as you drive, shows how close the plan was when you get there and keeps an eye on your battery\'s health.'),ac);return d}
-function chart(p,x){const W=640,H=190,l=34,r=10,t=22,b=26,M=x.d.miles,X=m=>l+(W-l-r)*m/M,Y=v=>t+(H-t-b)*(1-v/100),ns='http://www.w3.org/2000/svg',S=(k,a,tx)=>{const e=document.createElementNS(ns,k);for(const i in a)e.setAttribute(i,a[i]);if(tx!=null)e.textContent=tx;return e};
+function chart(p,x){const W=640,H=190,l=42,r=10,t=22,b=26,M=x.d.miles,X=m=>l+(W-l-r)*m/M,Y=v=>t+(H-t-b)*(1-v/100),ns='http://www.w3.org/2000/svg',S=(k,a,tx)=>{const e=document.createElementNS(ns,k);for(const i in a)e.setAttribute(i,a[i]);if(tx!=null)e.textContent=tx;return e};
   const s=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart',role:'img','aria-label':'Battery level along the drive: '+p.stops.map(q=>`down to ${q.arrive}%, charged to ${q.to}%`).concat(`${p.end}% at the end`).join('; ')});
   for(const v of[0,50,100])s.append(S('line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#2C2C30'}),S('text',{x:l-7,y:Y(v)+4,'text-anchor':'end',fill:'#B4B4BB'},v+'%'));
   let d='',m0=0,soc=x.o.start;const pts=[];const leg=(m1,end)=>{const a=p.u.use(m0),z=p.u.use(m1)-a||1,k=Math.max(2,Math.round((m1-m0)/M*80));for(let i=0;i<=k;i++){const m=m0+(m1-m0)*i/k;pts.push([X(m),Y(soc-(soc-end)*(p.u.use(m)-a)/z)])}};
