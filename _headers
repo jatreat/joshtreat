@@ -6,3 +6,6 @@
 /treated-ski/review/*
   Access-Control-Allow-Origin: *
   X-Robots-Tag: noindex
+
+/.well-known/apple-app-site-association
+  Content-Type: application/json

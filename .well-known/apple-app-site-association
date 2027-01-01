@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["6WDX85MQ58.com.joshtreat.skiday"],
+        "components": [
+          { "/": "/treated-ski/join/*", "comment": "Treated Ski crew invite links open the app" }
+        ]
+      }
+    ]
+  }
+}
