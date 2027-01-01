@@ -60,8 +60,11 @@ const years=n=>{const m=n.match(/^(\d{4})(?:[–-](\d{2}))?/);if(!m)return[0,999
 const fits=(n,q)=>{const p=plain(n),[a,b]=years(n);return plain(q).split(' ').filter(Boolean).every(w=>p.includes(w)||(/^\d{4}$/.test(w)&&+w>=a&&+w<=b))};
 let car=null,autorun=false;const place={a:null,b:null};
 function options(ul,items,pick){ul.innerHTML='';for(const x of items){const li=el('li'),b=el('button');b.type='button';b.append(el('span','',x.name));if(x.sub){const s=el('span','',', '+x.sub);s.style.color='var(--soft)';b.append(s)}b.onclick=()=>pick(x);li.append(b);ul.append(li)}ul.hidden=!items.length}
-function pickCar(c){car=c;$('car').value=c.name;$('cl').hidden=true;$('none').hidden=true;$('adbox').hidden=c.port===1&&!c.tesla;$('ad').checked=false;$('adt').textContent=c.tesla?'I carry a CCS adapter':'I carry a NACS adapter for Superchargers';try{localStorage.setItem('plan.car',c.id)}catch(e){}if(autorun){autorun=false;say('');run()}}
-$('car').addEventListener('input',async()=>{car=null;$('adbox').hidden=true;const q=$('car').value.trim(),cars=await carsP;if(q!==$('car').value.trim())return;const hits=q.length<2?[]:cars.filter(c=>fits(c.name,q)).sort((a,b)=>years(b.name)[1]-years(a.name)[1]);options($('cl'),hits.slice(0,8),pickCar);$('none').hidden=q.length<2||hits.length>0});
+// Superchargers only makes sense for a car that can plug in there.
+function teslaOnly(){const ok=!!car&&(car.tesla||car.port===1||$('ad').checked);$('scbox').hidden=!ok;if(!ok)$('sc').checked=false}
+$('ad').addEventListener('change',teslaOnly);
+function pickCar(c){car=c;$('car').value=c.name;$('cl').hidden=true;$('none').hidden=true;$('adbox').hidden=c.port===1&&!c.tesla;$('ad').checked=false;$('sc').checked=false;teslaOnly();$('adt').textContent=c.tesla?'I carry a CCS adapter':'I carry a NACS adapter for Superchargers';try{localStorage.setItem('plan.car',c.id)}catch(e){}if(autorun){autorun=false;say('');run()}}
+$('car').addEventListener('input',async()=>{car=null;$('adbox').hidden=true;$('scbox').hidden=true;const q=$('car').value.trim(),cars=await carsP;if(q!==$('car').value.trim())return;const hits=q.length<2?[]:cars.filter(c=>fits(c.name,q)).sort((a,b)=>years(b.name)[1]-years(a.name)[1]);options($('cl'),hits.slice(0,8),pickCar);$('none').hidden=q.length<2||hits.length>0});
 for(const k of['a','b']){const inp=$(k),ul=$(k+'l');let t,run=0;
   inp.addEventListener('input',()=>{place[k]=null;clearTimeout(t);const q=inp.value.trim(),me=++run;if(q.length<2){ul.hidden=true;return}
     t=setTimeout(async()=>{try{const r=await suggest(q);if(me===run)options(ul,r,async x=>{run++;inp.value=x.name+(x.sub?', '+x.sub:'');ul.hidden=true;place[k]={name:x.name,p:null,get:x.get};try{place[k].p=await x.get()}catch(e){}})}catch(e){}},apple?250:60)});}
@@ -83,10 +86,10 @@ async function run(){
     const pace=+$('v').value,[db,h,wea]=await Promise.all([dbP(),heights(r).catch(()=>null),w==='now'||w==='tom'?weather(r,d.minutes,leave).catch(()=>null):[{f:+w}]]);
     const mph=d.miles/(d.minutes/60),hw=mph>=55?.9:mph>=45?.6:.2,drive=d.minutes,at=v=>drive*(1-hw+hw*75/v);
     const o={minutes:drive,at,pace,start:+$('s').value,adapter:$('ad').checked,heights:h,weather:wea};
-    const p=EV.plan(r,db,car,o);
+    const only=$('sc').checked,p=EV.plan(r,only?{...db,s:db.s.filter(s=>s[7]&4)}:db,car,o);o.only=only;
     if(p.ok)p.minutes+=at(pace)-drive;
     show(p,{A,B,d,w,wea,h,o,r,db});
-    history.replaceState(null,'','#c='+encodeURIComponent(car.id)+'&t='+[A,B].map(x=>x.p.map(n=>n.toFixed(3)).join(',')+','+encodeURIComponent(x.name).replace(/[.!~*'();]/g,c=>'%'+c.charCodeAt(0).toString(16))).join(';')+'&s='+o.start+'&v='+pace+'&w='+w+(o.adapter?'&ad=1':''));
+    history.replaceState(null,'','#c='+encodeURIComponent(car.id)+'&t='+[A,B].map(x=>x.p.map(n=>n.toFixed(3)).join(',')+','+encodeURIComponent(x.name).replace(/[.!~*'();]/g,c=>'%'+c.charCodeAt(0).toString(16))).join(';')+'&s='+o.start+'&v='+pace+'&w='+w+(o.adapter?'&ad=1':'')+(only?'&sc=1':''));
   }catch(e){console.log(e);say(e.message==='noroute'?"There's no road between those two.":"That didn't load. Check your connection and try it again.")}
   finally{busy=false;$('go').disabled=false;$('go').textContent='Show my stops'}
 }
@@ -94,7 +97,7 @@ const title=c=>{const n=c.s[2],net=c.net;if(c.s[7]&4)return'Tesla Supercharger';
 const where=c=>(c.s[7]&4?c.s[2].replace(/,? ?[A-Z]{2}$/,m=>m):'')||c.s[3];
 function show(p,x){
   const R=$('r');R.innerHTML='';R.hidden=false;const short=car.name.replace(/^\d{4}(–\d{2})? /,'');
-  if(!p.ok){R.append(el('h2','big',"I couldn't find a way to do that one."),el('p','','There\'s a stretch on this drive with no fast charger your car can reach'+(x.o.adapter||car.tesla?'.':'. If you carry a NACS adapter, tick the box and try it again, since it opens up a lot more Superchargers.')));R.append(app(x));go(R);return}
+  if(!p.ok){R.append(el('h2','big',"I couldn't find a way to do that one."),el('p','',x.o.only?'There\'s a stretch on this drive with no Supercharger your car can reach. Untick Superchargers only and try it again.':'There\'s a stretch on this drive with no fast charger your car can reach'+(x.o.adapter||car.tesla?'.':'. If you carry a NACS adapter, tick the box and try it again, since it opens up a lot more Superchargers.')));R.append(app(x));go(R);return}
   const n=p.stops.length;
   R.append(el('p','sub',`${x.A.name} to ${x.B.name} · ${short}`),el('h2','big',n?`${n} stop${n>1?'s':''}, ${time(p.stops.reduce((a,s)=>a+s.mins,0))} of charging`:'No charging stop needed'));
   const g=el('div','nums');for(const[a,b]of[[D(x.d.miles),'drive'],[time(p.minutes).replace(' hr','h').replace(' min','m'),'total'],[p.end+'%','at the end']]){const q=el('div');q.append(el('b','',a),el('span','',b));g.append(q)}R.append(g,chart(p,x));
@@ -161,7 +164,7 @@ async function fromLink(){const H=location.hash.slice(1).replace(/%3B(?=-?\d+(?:
  const raw=k=>(new RegExp('(?:^|&)'+k+'=([^&]+)').exec(H)||[])[1],t=(raw('t')||'').split(';').map(at),b=at(raw('b'));
  const set=(k,x)=>{place[k]=x;$(k).value=x.name};
  for(const k of['s','v','w'])if(q.get(k)&&[...$(k).options].some(o=>o.value===q.get(k)))$(k).value=q.get(k);
- if(q.get('ad')&&c)$('ad').checked=true;
+ if(q.get('ad')&&c)$('ad').checked=true;teslaOnly();if(q.get('sc')&&c&&!$('scbox').hidden)$('sc').checked=true;
  if(t.length===2&&t[0]&&t[1]){set('a',t[0]);set('b',t[1]);if(c)run();else{autorun=true;say('Pick your car and you\'ll see the stops for this drive.');if(!want)$('car').focus()}}
  else if(b){set('b',b);say('Where are you starting from?');(c?$('a'):$('car')).focus()}}
 await fromLink();addEventListener('hashchange',()=>{if(!busy)fromLink()});
