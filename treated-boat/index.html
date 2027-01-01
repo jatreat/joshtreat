@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treated Boat: tell it where you're going</title>
+<meta name="description" content="Treated Boat tells you if you should go, which way, and how long it takes, worked out for your own boat. Charts, weather, tides, radar and an anchor alarm in one iPhone app.">
+<link rel="canonical" href="https://joshtreat.com/treated-boat/">
+<meta name="theme-color" content="#07182A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Treated Boat: tell it where you're going">
+<meta property="og:description" content="If you should go, which way, and how long, for your own boat. Charts, weather, tides and an anchor alarm in one iPhone app.">
+<meta property="og:url" content="https://joshtreat.com/treated-boat/">
+<meta property="og:image" content="https://joshtreat.com/treated-boat/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-boat/img/icon.png" type="image/png">
+<link rel="preload" href="img/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family:"Barlow Condensed"; src:url("img/barlow-condensed-600.woff2") format("woff2"); font-weight:600; font-display:swap; }
+:root { --bg:#07182A; --card:#0F2740; --line:#203C58; --ink:#F2F6FA; --soft:#B3C4D6; --go:#46D6A8; --sea:#8CCBEA; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 max(22px, env(safe-area-inset-left,0px)); }
+h1, h2 { font-family:"Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; font-weight:600; text-wrap:balance; }
+h1 { font-size:clamp(3rem, 9vw, 5.4rem); line-height:.98; margin:1.1rem 0 1rem; }
+h2 { font-size:clamp(2rem, 4.6vw, 2.9rem); line-height:1.05; margin:0 0 .7rem; }
+p { margin:0 0 1rem; max-width:36rem; color:var(--soft); }
+a { color:var(--sea); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:3px solid var(--sea); outline-offset:3px; border-radius:6px; }
+.hero { display:grid; grid-template-columns:1.1fr .9fr; gap:3rem; align-items:center; padding-top:3.5rem; padding-bottom:4rem; }
+.icon { width:76px; height:76px; border-radius:17px; display:block; }
+.lead { font-size:1.2rem; color:#D6E1EC; }
+.soon { display:inline-block; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:700; padding:.95rem 1.6rem; border-radius:14px; margin-top:.5rem; }
+.note { font-size:.95rem; margin-top:.9rem; }
+.phone { width:100%; max-width:310px; height:auto; display:block; margin:0 auto; border-radius:34px; border:1px solid var(--line); }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; border-top:1px solid var(--line); padding:4rem 0; }
+.row.flip > :first-child { order:2; }
+.band { border-top:1px solid var(--line); padding:4rem 0; }
+.pro { display:grid; grid-template-columns:1fr 1fr; gap:.4rem 3rem; margin:1.2rem 0 1.4rem; padding:0; list-style:none; max-width:56rem; }
+.pro li { border-top:1px solid var(--line); padding:.8rem 0; color:var(--soft); }
+.pro b { color:var(--ink); display:block; }
+details { border-bottom:1px solid var(--line); padding:.95rem 0; }
+summary { cursor:pointer; font-weight:600; }
+details p { margin:.6rem 0 .2rem; max-width:44rem; }
+footer { border-top:1px solid var(--line); padding:2rem 0 3rem; }
+footer p { font-size:.95rem; max-width:none; margin:0 0 .6rem; }
+@media (max-width:760px) {
+  .hero, .row { grid-template-columns:1fr; gap:2.2rem; }
+  .hero { padding-top:2.4rem; padding-bottom:3rem; }
+  .row, .band { padding:3rem 0; }
+  .row.flip > :first-child { order:0; }
+  .pro { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<main>
+<div class="wrap hero">
+  <div>
+    <img class="icon" src="img/icon.png" alt="" width="76" height="76">
+    <h1>Tell it where you're going.</h1>
+    <p class="lead">Treated Boat tells you if you should go, which way, and how long it takes, worked out for your own boat. Charts, weather, tides, radar and an anchor alarm, in one iPhone app.</p>
+    <span class="soon">Coming to the App Store</span>
+    <p class="note">Free for iPhone, with a paid Pro tier. No account, no ads.</p>
+  </div>
+  <img class="phone" src="img/answer.webp" width="660" height="1434" alt="The answer for a trip to a yacht club two miles away: Go, 10 minutes under way, 1.4 gallons, with the time added by speed zones.">
+</div>
+
+<div class="wrap">
+<section class="row flip">
+  <div>
+    <h2>A route for your draft</h2>
+    <p>Pick a marina, fuel dock, ramp or restaurant, or search for a place. The app reads the depths on NOAA's charts and finds a way that keeps your boat in deep enough water, along the marked channels where there are any.</p>
+    <p>It tells you which legs cross thin water, a charted danger or a bridge, so you can check each one yourself. In Florida, the time allows for the state's posted manatee speed zones.</p>
+  </div>
+  <img class="phone" src="img/route.webp" width="660" height="1434" loading="lazy" alt="A 10-mile route down Naples Bay drawn on the NOAA chart, with the speed zones shaded.">
+</section>
+
+<section class="row">
+  <div>
+    <h2>Should you go today?</h2>
+    <p>Set the wind and seas you're comfortable in. The app weighs the forecast, the tide and any marine warnings against your limits and gives you an answer, with the good stretches of daylight marked for the week ahead.</p>
+  </div>
+  <img class="phone" src="img/today.webp" width="660" height="1434" loading="lazy" alt="The Today screen: Watch it, wind 14 knots, with the good hours for each of the next days shown as green bars.">
+</section>
+
+<section class="row flip">
+  <div>
+    <h2>A warning before it gets thin</h2>
+    <p>Under way, the app watches the chart along your course. If there's water too shallow for your boat, land or a charted danger up to a minute ahead, it puts up a banner and buzzes.</p>
+    <p>It works from charted depths at low water. It can't see a sandbar that has moved, so it's a second pair of eyes, not a depth sounder.</p>
+  </div>
+  <img class="phone" src="img/shoal.webp" width="660" height="1434" loading="lazy" alt="Under way at 15 knots with a banner: thin water ahead in 50 yards, charted 0 feet at low water, you draw 2 feet.">
+</section>
+
+<section class="row">
+  <div>
+    <h2>An anchor alarm that stays awake</h2>
+    <p>Drop the hook and set the circle. The app keeps watch with the screen off and sounds if the boat moves outside it.</p>
+    <p>Keep the phone plugged in with the volume up, and leave the app open in the background.</p>
+  </div>
+  <img class="phone" src="img/anchor.webp" width="660" height="1434" loading="lazy" alt="The Anchor screen: Holding, 74 feet from the anchor, alarm set at 148 feet.">
+</section>
+
+<section class="band">
+  <h2>Someone ashore knows the plan</h2>
+  <p>Send a float plan from any route. It names the boat, where you're going, when you're due and when to start worrying, with a link that shows the route on a chart. The link shows the plan you sent, not where the boat is.</p>
+</section>
+
+<section class="band">
+  <h2>Treated Boat Pro</h2>
+  <p>The chart, the routes, the forecast, radar, the shallow-water warning, the anchor alarm and float plans are free. Pro adds six things, for $2.99 a month or $24.99 a year.</p>
+  <ul class="pro">
+    <li><b>Charts with no signal</b>Save any area to the phone before you leave the dock.</li>
+    <li><b>The sailing line</b>Where you'd tack for the wind you'll have, drawn on the chart.</li>
+    <li><b>How far?</b>Everywhere you can reach in the hours you have, for your draft and speed.</li>
+    <li><b>Where to anchor tonight</b>The most sheltered spots near you for tonight's wind.</li>
+    <li><b>Tide windows</b>When to leave so the tide covers the thin water on your route.</li>
+    <li><b>Fishing spots</b>Charted reefs, fish havens and wrecks, with the depth over them.</li>
+  </ul>
+  <img class="phone" src="img/reach.webp" width="660" height="1434" loading="lazy" alt="How far?: the water a boat can reach from Naples and be back within an hour, out through Gordon Pass.">
+</section>
+
+<section class="band" id="help">
+  <h2>Questions</h2>
+  <details><summary>Where does it work?</summary><p>Charts cover U.S. waters (NOAA) and Canada (Canadian Hydrographic Service). Routes that find their own way through use NOAA's charted depths, so they work in U.S. waters. Tides cover the U.S. and Canada. Forecasts and warnings come from the U.S. National Weather Service; elsewhere the app shows wind and seas from global models.</p></details>
+  <details><summary>It says there's no way through.</summary><p>The app found no water deep enough for your boat's draft between those two points on the chart. Check the draft under Boat, try a point in deeper water, or pick the nearest dock, ramp or marina if the place is inland.</p></details>
+  <details><summary>The route goes somewhere I wouldn't.</summary><p>Routes come from charted depths at low water, and charts can be out of date. Step through every leg before you follow it. Tap Straight lines to draw your own, or Plot to place each point yourself.</p></details>
+  <details><summary>A no-wake zone I know about isn't shown.</summary><p>The app has Florida's state manatee speed zones. City and county zones, and zones in other states, aren't on file yet, so go by the signs on the water.</p></details>
+  <details><summary>The shallow-water warning didn't go off.</summary><p>It needs you to be moving at more than about 2 knots with a good GPS fix, a chart for the water you're in, and your boat's draft under Boat. It looks up to a minute ahead and stays quiet in a marked channel. It can't see anything that isn't on the chart.</p></details>
+  <details><summary>The anchor alarm didn't sound.</summary><p>Keep the phone plugged in with the volume up and leave the app open in the background. Swiping the app away turns the alarm off. Location has to be allowed: Settings &rsaquo; Apps &rsaquo; Treated Boat &rsaquo; Location.</p></details>
+  <details><summary>Can I send a route to my chartplotter?</summary><p>Yes. With a route open on the chart, tap the export button to save it as a GPX file. Most plotters read those from a memory card or through their own app. You can also open a GPX file in Treated Boat.</p></details>
+  <details><summary>How do I cancel Pro?</summary><p>On your iPhone, open Settings, tap your name, then Subscriptions. Cancel at least a day before it renews. Apple handles the billing, so refunds go through Apple too.</p></details>
+  <details><summary>Something's wrong, or I have an idea.</summary><p>Email <a href="mailto:jatreat@me.com?subject=Treated%20Boat">jatreat@me.com</a> with what you were doing and where. A screenshot helps.</p></details>
+</section>
+</div>
+</main>
+<footer><div class="wrap">
+  <p>Treated Boat is an aid. It doesn't replace official charts, a proper lookout or your own judgment.</p>
+  <p>&copy; 2027 Josh Treat · Charts from NOAA and the Canadian Hydrographic Service · <a href="privacy/">Privacy</a> · <a href="mailto:jatreat@me.com?subject=Treated%20Boat">Contact</a> · <a href="/">joshtreat.com</a></p>
+</div></footer>
+</body>
+</html>
