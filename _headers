@@ -5,6 +5,9 @@
 /treated-boat/shots/*
   Access-Control-Allow-Origin: https://appstoreconnect.apple.com
   X-Robots-Tag: noindex
+/beep-and-red/shots/*
+  Access-Control-Allow-Origin: https://appstoreconnect.apple.com
+  X-Robots-Tag: noindex
 /treated-boat/trip/*
   X-Robots-Tag: noindex
 
