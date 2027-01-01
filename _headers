@@ -2,3 +2,7 @@
   Access-Control-Allow-Origin: https://appstoreconnect.apple.com
 /treated-ski/shots/*
   Access-Control-Allow-Origin: https://appstoreconnect.apple.com
+
+/treated-ski/review/*
+  Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
