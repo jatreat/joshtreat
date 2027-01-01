@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Float plan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --ink:#0B2545; --sea:#0F5C80; --paper:#EDF2F5; --panel:#fff; --rule:#D3DDE5; --route:#B5179E; --go:#00735C; --stop:#B84A00; --soft:#5b6b7c; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#EAF2F8; --sea:#6CC3E8; --paper:#051320; --panel:#0D2236; --rule:#21384F; --route:#E66FD2; --go:#35C9A5; --stop:#FF9248; --soft:#9fb0c0; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 16px/1.45 -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #map { flex: 1 1 55%; min-height: 260px; background: var(--rule); }
+  main { flex: 0 0 auto; background: var(--panel); border-top: 1px solid var(--rule); padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 15px; font-weight: 600; color: var(--soft); margin: 0 0 2px; }
+  #status { font-size: clamp(30px, 8vw, 44px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+  #status.go { color: var(--go); } #status.late { color: var(--stop); }
+  p { margin: 0 0 8px; } .soft { color: var(--soft); font-size: 14px; }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  dt { font-size: 12px; color: var(--soft); } dd { margin: 0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pin { background: var(--route); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font: 700 12px system-ui; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  #none { padding: 40px 24px; max-width: 520px; margin: auto; }
+</style>
+</head>
+<body>
+<div id="map" role="img" aria-label="Chart with the planned route"></div>
+<main><div class="wrap">
+  <h1 id="who"></h1>
+  <p id="status" aria-live="polite"></p>
+  <p id="what"></p>
+  <dl>
+    <div><dt>Leaving</dt><dd id="s"></dd></div>
+    <div><dt>Due in</dt><dd id="e"></dd></div>
+    <div><dt>Worry after</dt><dd id="o"></dd></div>
+  </dl>
+  <p id="advice"></p>
+  <p class="soft">This is the plan they sent before leaving. It doesn't show where the boat is now. Times are in your own time zone. Made with Treated Boat.</p>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+function readTrip(hash) {
+  if (!hash || hash.slice(0, 3) !== '#1.') return null;
+  try {
+    let s = hash.slice(3).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    const bytes = Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const t = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(t.p) || t.p.length < 2 || !t.s || !t.e) return null;
+    return t;
+  } catch (e) { return null; }
+}
+function span(sec) { const m = Math.max(1, Math.round(Math.abs(sec) / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; }
+function clock(sec, ref) {
+  const d = new Date(sec * 1000), time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date(ref * 1000).toDateString() ? time : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + time;
+}
+function status(t, now) {
+  if (now < t.s) return { text: 'Leaves in ' + span(t.s - now), cls: '', advice: 'They haven\u2019t left yet.' };
+  if (now < t.e) return { text: 'Due in ' + span(t.e - now), cls: 'go', advice: 'They should be under way. Nothing to do yet.' };
+  if (now < t.o) return { text: 'Due ' + span(now - t.e) + ' ago', cls: '', advice: 'A little late is normal on the water. Give them until ' + clock(t.o, now) + ' before you worry.' };
+  return { text: 'Overdue', cls: 'late', advice: 'Try their phone. If you can\u2019t reach them, call the Coast Guard, or 911, and read them this page: the boat, where it left from, where it was going and when it was due.' };
+}
+if (typeof document !== 'undefined') (function () {
+  const t = readTrip(location.hash), $ = id => document.getElementById(id);
+  if (!t) { document.body.innerHTML = '<div id="none"><h1>Float plan</h1><p>This link doesn\u2019t have a plan in it. Ask the person who sent it to send it again from Treated Boat.</p></div>'; return; }
+  const round = t.f && t.f === t.t;
+  document.title = 'Float plan: ' + t.b;
+  $('who').textContent = t.b + (t.k ? ' (' + t.k + ')' : '');
+  $('what').textContent = round || !t.t ? 'Out and back from ' + t.f + '.' : 'From ' + t.f + ' to ' + t.t + '.';
+  const now0 = Date.now() / 1000;
+  $('s').textContent = clock(t.s, now0); $('e').textContent = clock(t.e, now0); $('o').textContent = clock(t.o, now0);
+  function tick() { const st = status(t, Date.now() / 1000); $('status').textContent = st.text; $('status').className = st.cls; $('advice').textContent = st.advice; }
+  tick(); setInterval(tick, 30000);
+  const map = L.map('map', { zoomControl: true, attributionControl: true });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+  L.tileLayer.wms('https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/WMSServer', { layers: '0,1,2,3,4,5,6,7', format: 'image/png', transparent: true, version: '1.3.0', attribution: 'Chart: NOAA' }).addTo(map);
+  const line = L.polyline(t.p, { color: getComputedStyle(document.documentElement).getPropertyValue('--route').trim() || '#B5179E', weight: 4, lineCap: 'round' }).addTo(map);
+  const pin = n => L.divIcon({ className: '', html: '<div class="pin">' + n + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+  L.marker(t.p[0], { icon: pin(1), title: t.f || 'Start' }).addTo(map);
+  if (!round) L.marker(t.p[t.p.length - 1], { icon: pin(2), title: t.t || 'Destination' }).addTo(map);
+  map.fitBounds(line.getBounds(), { padding: [30, 30] });
+})();
+if (typeof module !== 'undefined') module.exports = { readTrip, status, span };
+</script>
+</body>
+</html>
