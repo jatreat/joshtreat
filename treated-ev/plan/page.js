@@ -111,7 +111,7 @@ function show(p,x){
     li.append(h,el('p','',[where(s.c),s.c.s[6]+(s.c.s[6]===1?' stall':' stalls'),s.c.s[5]+' kW'].filter(Boolean).join(' · ')),el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));
     ul.append(li)});
   const li=el('li'),h=el('div','n end');h.append(el('span','',x.B.name),el('span','',p.end+'%'));if(p.end<15)h.lastChild.style.color='#FFC04D';li.append(h);ul.append(li);R.append(ul);
-  if(n>1&&IOS!==null){const q=el('p','full',`Want the exact charger for stop${n>2?'s 2 to '+n:' 2'}? Plan this drive in the app. That part's free.`);R.append(q)}
+  if(IOS!==null)R.append(get(n));
   const back=el('div','full');back.hidden=true;R.append(back);rideHome(back,p,x).catch(()=>{});
   const sp=speeds(x);if(sp)R.append(sp);
   const bits=[];if(x.wea&&x.w!=='65'){const t=x.wea.map(q=>q.f),lo=Math.min(...t),hi=Math.max(...t),T=f=>KM?Math.round((f-32)/1.8)+'°C':Math.round(f)+'°F';bits.push(`${x.wea.guess?'No forecast right now, so this is for typical '+new Date().toLocaleString('en-US',{month:'long'})+' weather, about ':'Figured for '}${lo===hi?T(lo):T(lo)+' to '+T(hi)} on the way`)}else if(!x.wea)bits.push("The forecast wasn't available, so this is for a mild day");else bits.push('Figured for a mild day');
@@ -140,13 +140,17 @@ function speeds(x){
   const say=fewer?`Slow down a little and you'd skip ${n-fewer.stops>1?(n-fewer.stops)+' stops':'a stop'}.`:up&&back>=3&&back<drive?`Going faster saves less than you'd think: the extra charging takes back about ${back} min.`:up&&back>=drive&&drive>=3?"Going faster doesn't get you there any sooner on this one.":n?"What if you drove it faster or slower?":null;
   if(!say)return null;
   const d=el('div','pro');d.append(el('span','tag','PRO'),el('h3','',say),el('p','',IOS===null?'Compare Speeds in Treated EV Pro shows the time, stops and charging cost at each one. It\'s on iPhone and iPad.':'Compare Speeds in Treated EV Pro shows this drive at each speed: the time, the stops and what the charging costs.'));return d}
+// The one thing to do next, right under the stops. On a computer, the code puts it on their phone.
+function get(n){const g=el('div','cta'),t=el('div');t.append(el('h3','',n>1?`See the exact charger for stop${n>3?'s 2 to '+n:n>2?'s 2 and 3':' 2'}`:'Take this trip with you'),el('p','',n>1?'Plan this drive in Treated EV. It\'s free on iPhone and iPad.':'Treated EV plans it on your iPhone or iPad, and it\'s free.'));
+  const a=el('a','get',IOS?'Get the free app':'Get it free on the App Store');a.href=STORE;t.append(a);g.append(t);
+  if(!IOS){const f=el('figure'),i=el('img');i.src='get-app.svg';i.width=i.height=116;i.alt='Code that opens Treated EV in the App Store';f.append(i,el('figcaption','','Scan with your iPhone'));g.append(f)}return g}
 function app(x){
   const d=el('div','app'),b=el('button','share','Copy a link to this trip'),ac=el('div','acts');b.type='button';
   b.onclick=async()=>{const u=location.href;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'EV trip',url:u});return}await navigator.clipboard.writeText(u);b.textContent='Copied'}catch(e){if(e.name!=='AbortError')b.textContent='Copy it from the address bar'}setTimeout(()=>b.textContent='Copy a link to this trip',2500)};
   if(IOS===null){d.append(el('p','','Treated EV is only on iPhone and iPad for now.'),b);return d}
   d.append(el('h3','','Try Pro free for 7 days'));
   const l=el('ul','perks');for(const t of['Compare speeds on any trip: time, stops and cost','A graph of every charge, so you can see if you got what you paid for','Every drive and charge, by day','Range and efficiency tests for your own car'])l.append(el('li','',t));
-  const a=el('a','get','Get Treated EV');a.href=STORE;ac.append(a,b);
+  const a=el('a','get','Start the free trial in the app');a.href=STORE;ac.append(a,b);
   d.append(l,ac,el('p','fine','The free trial comes with the yearly plan. After 7 days it\'s $24.99 a year unless you cancel, or skip the trial and pay $2.99 a month. US prices. The app is free to download, and so is planning trips in it.'));
   if(IOS){const o=el('a','','Already have it? Open this trip');const e=encodeURIComponent(x.B.name).replace(/[.!~*'();]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());o.href='treatedbattery://trip?p='+x.B.p.map(n=>n.toFixed(4)).join(',')+','+e;const p=el('p');p.style.margin='1rem 0 0';p.append(o);d.append(p)}
   return d}
