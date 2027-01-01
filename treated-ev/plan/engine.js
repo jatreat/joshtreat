@@ -92,11 +92,10 @@ function search(r,u,C,tab,o){
           if(c<cost[j][A]){cost[j][A]=c;from[j][A]=[i,s,to]}}}}}
   let e=-1,m=1e9;for(let s=0;s<=100;s++)if(cost[last][s]<m){m=cost[last][s];e=s}if(e<0)return null;
   const out=[];let j=last,s=e;while(j){const f=from[j][s];if(f[0])out.unshift({c:nodes[f[0]],to:f[2]});j=f[0];s=f[1]}return out}
-// The fast charger to count on for the drive home: the handiest one you could reach from the far end with what's left.
-function home(db,car,o,dest,left,base){
-  const pick=ad=>{let b=null;for(const s of db.s){if(s[5]<50||!takes(car,s,ad))continue;const p=[s[0]/1e4,s[1]/1e4];if(Math.abs(p[0]-dest[0])>1.2||Math.abs(p[1]-dest[1])>1.8)continue;
-    const d=flat(p,dest)*1.2,at=left-d*base;if(at<7)continue;const cost=d+(s[6]<2?12:s[6]<4?5:0)+(s[5]<100?8:0)+(!db.nets[s[4]]||DEALER.test(s[2])&&!(s[7]&4)?8:0);if(!b||cost<b.cost)b={s,d,left:Math.round(at),cost,net:db.nets[s[4]]}}return b};
-  const c=pick(o.adapter),n=!o.adapter&&!car.tesla?pick(true):null;return{c,adapter:n&&(!c||n.d<c.d-4)?n:null}}
+// Fast chargers to count on for the drive home: the handiest few near the far end, as the crow flies. The page checks the road to each.
+function home(db,car,ad,dest){const L=[];for(const s of db.s){if(s[5]<50||!takes(car,s,ad))continue;const p=[s[0]/1e4,s[1]/1e4];if(Math.abs(p[0]-dest[0])>.9||Math.abs(p[1]-dest[1])>1.3)continue;
+    const d=flat(p,dest),net=db.nets[s[4]],extra=(s[6]<2?12:s[6]<4?5:0)+(s[5]<100?8:0)+(!net||DEALER.test(s[2])&&!(s[7]&4)?8:0);L.push({s,p,d,net,extra})}
+  return L.sort((a,b)=>a.d+a.extra-b.d-b.extra).slice(0,3)}
 const car=c=>({id:c[0],name:c[1],kwh:c[2],scale:c[3],epa:c[4],port:c[5],tcap:c[6],beats:!!c[7],curve:c[8],tesla:/Tesla/.test(c[1])});
 const polyline=s=>{const o=[];let i=0,a=0,b=0;while(i<s.length){for(const w of[0,1]){let r=0,h=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&31)<<h;h+=5}while(c>=32);const d=r&1?~(r>>1):r>>1;w?b+=d:a+=d}o.push([a/1e5,b/1e5])}return o};
 G.EV={home,road,at,plan,car,polyline,flat,bearing,usage,table};

@@ -104,15 +104,20 @@ function show(p,x){
     ul.append(li)});
   const li=el('li'),h=el('div','n end');h.append(el('span','',x.B.name),el('span','',p.end+'%'));if(p.end<15)h.lastChild.style.color='#FFC04D';li.append(h);ul.append(li);R.append(ul);
   if(n>1&&IOS!==null){const q=el('p','full',`Want the exact charger for stop${n>2?'s 2 to '+n:' 2'}? Plan this drive in the app. That part's free.`);R.append(q)}
-  const back=rideHome(p,x);if(back)R.append(back);
+  const back=el('div','full');back.hidden=true;R.append(back);rideHome(back,p,x).catch(()=>{});
   const sp=speeds(x);if(sp)R.append(sp);
   const bits=[];if(x.wea&&x.w!=='65'){const t=x.wea.map(q=>q.f),lo=Math.min(...t),hi=Math.max(...t),T=f=>KM?Math.round((f-32)/1.8)+'°C':Math.round(f)+'°F';bits.push(`${x.wea.guess?'No forecast right now, so this is for typical '+new Date().toLocaleString('en-US',{month:'long'})+' weather, about ':'Figured for '}${lo===hi?T(lo):T(lo)+' to '+T(hi)} on the way`)}else if(!x.wea)bits.push("The forecast wasn't available, so this is for a mild day");else bits.push('Figured for a mild day');
   if(!x.h)bits.push("hills aren't counted this time");R.append(el('p','hint',bits.join('; ')+'.'),app(x));go(R)}
-// The far end: plenty of trips end somewhere with nothing fast close by. Said only when that's so.
-function rideHome(p,x){const h=EV.home(x.db,car,x.o,x.B.p,p.end,p.u.base),n=x.B.name==='Here'?'there':x.B.name,q=c=>(c.s[7]&4?'Tesla Supercharger':(c.net||c.s[2]))+' in '+c.s[3]+', about '+D(c.d)+' away';
-  if(p.u.between(0,x.r.miles)+12<p.end||h.c&&h.c.d<=6)return null;
-  const t=h.c?`The closest good fast charger to ${n} is the ${q(h.c)}. You'd get to it with about ${h.c.left}%, so plan on that before you head back, or plug in while you're there.`:`There's no fast charger near ${n} that you could reach with ${p.end}%. Leave your last stop with more, or make sure you can plug in while you're there.`;
-  const g=el('div','full');g.append(el('b','','For the ride home'),document.createElement('br'),t+(h.adapter?` With a NACS adapter, you could use the ${q(h.adapter)}.`:''));return g}
+// The far end: plenty of trips end somewhere with nothing fast close by. Said only when that's so, and by the road there, since the short way over a mountain can be shut all winter.
+async function rideHome(g,p,x){const n=x.B.name==='Here'?'there':x.B.name,base=p.u.base;
+  if(p.u.between(0,x.r.miles)+12<p.end)return;
+  const best=async ad=>{const L=EV.home(x.db,car,ad,x.B.p);if(!L.length)return null;if(L[0].d<3&&!L[0].extra)return{close:true};
+    const R=await Promise.all(L.map(c=>directions(x.B.p,c.p).then(d=>({...c,mi:d.miles,left:Math.round(p.end-d.miles*base)})).catch(()=>null)));if(R.every(r=>!r))throw Error('net');
+    return R.filter(r=>r&&r.left>=7).sort((a,b)=>a.mi+a.extra-b.mi-b.extra)[0]||null};
+  const c=await best(x.o.adapter);if(c&&(c.close||c.mi<=6))return;
+  const w=x.o.adapter||car.tesla?null:await best(true),ad=w&&(w.close||!c||w.mi<c.mi-4)?w:null,q=c=>(c.s[7]&4?'Tesla Supercharger':(c.net||c.s[2]))+' in '+c.s[3]+', about '+D(c.mi)+' by road';
+  const t=c?`The closest good fast charger to ${n} is the ${q(c)}. You'd get to it with about ${c.left}%, so plan on that before you head back, or plug in while you're there.`:`There's no fast charger near ${n} that you could reach with ${p.end}%. Leave your last stop with more, or make sure you can plug in while you're there.`;
+  g.append(el('b','','For the ride home'),document.createElement('br'),t+(ad?(ad.close?' With a NACS adapter, you could use the Supercharger right there.':` With a NACS adapter, you could use the ${q(ad)}.`):''));g.hidden=false}
 function go(R){R.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 // iPhone or iPad: true. A computer: false. Android: null, where there's no app to send anyone to, so nothing is held back.
 const UA=navigator.userAgent,IOS=/Android/i.test(UA)?null:/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
