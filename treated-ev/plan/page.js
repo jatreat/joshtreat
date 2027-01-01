@@ -40,13 +40,20 @@ async function heights(r){const n=Math.min(1200,Math.max(6,Math.round(r.miles/.5
   for(const s of spots){const t=await tile(s.x,s.y);if(!t){out.push(null);continue}const o=(s.py*256+s.px)*4,m=t[o]*256+t[o+1]+t[o+2]/256-32768,desert=s.p[0]>32.5&&s.p[0]<37&&s.p[1]>-117.5&&s.p[1]<-115;out.push(m<0&&!desert?0:m)}
   return out.filter(x=>x!=null).length*5>=out.length*4?out:null}
 
-// ---- weather along the way (National Weather Service, US only)
+// ---- weather along the way (National Weather Service, and Environment Canada where that has nothing)
 const DIR=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'],wx=new Map();
-const hourly=p=>{const k=p[0].toFixed(2)+','+p[1].toFixed(2);if(!wx.has(k))wx.set(k,(async()=>{const a=await(await fetch('https://api.weather.gov/points/'+k)).json();const h=await(await fetch(a.properties.forecastHourly)).json();return h.properties.periods})().catch(()=>{wx.delete(k);return null}));return wx.get(k)};
+const hourly=p=>{const k=p[0].toFixed(2)+','+p[1].toFixed(2);if(!wx.has(k))wx.set(k,(async()=>{const a=await(await fetch('https://api.weather.gov/points/'+k)).json();const h=await(await fetch(a.properties.forecastHourly)).json();return h.properties.periods})().catch(()=>p[0]>41.5?canada(p):null).catch(()=>null).then(x=>{if(!x)wx.delete(k);return x}));return wx.get(k)};
+async function canada(p){const j=await(await fetch(`https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&lang=en&limit=20&bbox=${(p[1]-1).toFixed(2)},${(p[0]-.7).toFixed(2)},${(p[1]+1).toFixed(2)},${(p[0]+.7).toFixed(2)}`)).json();
+  const f=j.features.filter(x=>x.properties.hourlyForecastGroup?.hourlyForecasts?.length).sort((a,b)=>EV.flat(p,[a.geometry.coordinates[1],a.geometry.coordinates[0]])-EV.flat(p,[b.geometry.coordinates[1],b.geometry.coordinates[0]]))[0];if(!f)return null;
+  const n=x=>{const v=x?.value?.en??x?.value??x;return v===''||v==null||isNaN(v)?null:+v};
+  return f.properties.hourlyForecastGroup.hourlyForecasts.map(h=>{const t=Date.parse(h.timestamp),c=n(h.temperature);return c==null||isNaN(t)?null:{startTime:new Date(t).toISOString(),endTime:new Date(t+36e5).toISOString(),temperature:c,temperatureUnit:'C',windSpeed:String(Math.round((n(h.wind?.speed)||0)*.6214)),windDirection:h.wind?.direction?.value?.en||h.wind?.direction?.windDirFull?.en||'',shortForecast:h.condition?.en||'',probabilityOfPrecipitation:{value:n(h.lop)||0}}}).filter(Boolean)}
+// No forecast at all: what the month is usually like that far north, never a mild day in January.
+const typical=(lat,ms)=>{const x=Math.min(66,Math.max(25,lat))-26,m=new Date(ms).getMonth();return(24-x*.88+(6+x*.47)*Math.cos((m-6.3)/12*2*Math.PI))*1.8+32};
+const nearHour=(ps,t)=>{const h=ps.find(p=>Date.parse(p.startTime)<=t&&Date.parse(p.endTime)>t);if(h)return h;const e=Date.parse(ps[ps.length-1].endTime),s=Date.parse(ps[0].startTime);return t>=e?ps.find(p=>Date.parse(p.startTime)<=t-864e5&&Date.parse(p.endTime)>t-864e5)||(t-e<864e5?ps[ps.length-1]:null):s-t<2*36e5?ps[0]:null};
 async function weather(r,minutes,leave){const n=Math.max(1,Math.min(8,Math.round(r.miles/90)));
-  const got=await Promise.all(Array.from({length:n},async(_,i)=>{const f=(i+.5)/n,ps=await Promise.race([hourly(EV.at(r,r.miles*f)),new Promise(y=>setTimeout(()=>y(null),9000))]);if(!ps)return null;const t=leave+minutes*f*6e4,h=ps.find(p=>Date.parse(p.startTime)<=t&&Date.parse(p.endTime)>t);if(!h)return null;const s=h.shortForecast.toLowerCase(),pop=h.probabilityOfPrecipitation&&h.probabilityOfPrecipitation.value||0;
-    return{f:h.temperatureUnit==='C'?h.temperature*1.8+32:h.temperature,wind:Math.max(...(h.windSpeed.match(/\d+/g)||[0]).map(Number)),from:Math.max(0,DIR.indexOf(h.windDirection))*22.5,wet:/snow|sleet|ice/.test(s)&&pop>=50?1.12:/heavy rain/.test(s)?1.1:/rain|shower|storm/.test(s)&&pop>=50?1.05:1}}));
-  if(got.every(x=>!x))return null;return got.map((x,i)=>x||got.slice(i).find(Boolean)||got.slice(0,i).reverse().find(Boolean))}
+  const got=await Promise.all(Array.from({length:n},async(_,i)=>{const f=(i+.5)/n,ps=await Promise.race([hourly(EV.at(r,r.miles*f)),new Promise(y=>setTimeout(()=>y(null),9000))]);if(!ps)return null;const t=leave+minutes*f*6e4,h=nearHour(ps,t);if(!h)return null;const s=h.shortForecast.toLowerCase(),pop=h.probabilityOfPrecipitation&&h.probabilityOfPrecipitation.value||0;
+    return{f:h.temperatureUnit==='C'?h.temperature*1.8+32:h.temperature,wind:Math.max(...(h.windSpeed.match(/\d+/g)||[0]).map(Number)),from:Math.max(0,DIR.indexOf(h.windDirection))*22.5,wet:/snow|sleet|ice|flurr/.test(s)&&pop>=50?1.12:/heavy rain/.test(s)?1.1:/rain|shower|storm/.test(s)&&pop>=50?1.05:1}}));
+  if(got.every(x=>!x)){const a=got.map((_,i)=>({f:typical(EV.at(r,r.miles*(i+.5)/n)[0],leave)}));a.guess=true;return a}return got.map((x,i)=>x||got.slice(i).find(Boolean)||got.slice(0,i).reverse().find(Boolean))}
 
 // ---- the form
 const years=n=>{const m=n.match(/^(\d{4})(?:[–-](\d{2}))?/);if(!m)return[0,9999];const a=+m[1];return[a,m[2]?Math.floor(a/100)*100+ +m[2]:a]};
@@ -95,10 +102,10 @@ function show(p,x){
   p.stops.forEach((s,i)=>{const li=el('li'),h=el('div','n'),shut=i>0&&IOS!==null;h.append(el('span','',shut?`Stop ${i+1} · ${s.c.s[3]||where(s.c)}`:title(s.c)),el('span','',`${s.mins} min`));if(shut){li.append(h,el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));ul.append(li);return}
     li.append(h,el('p','',[where(s.c),s.c.s[6]+(s.c.s[6]===1?' stall':' stalls'),s.c.s[5]+' kW'].filter(Boolean).join(' · ')),el('p','',`${D(s.c.mile)} in. Get there with ${s.arrive}%, charge to ${s.to}%.`));
     ul.append(li)});
-  const li=el('li'),h=el('div','n end');h.append(el('span','',x.B.name),el('span','',p.end+'%'));li.append(h);ul.append(li);R.append(ul);
+  const li=el('li'),h=el('div','n end');h.append(el('span','',x.B.name),el('span','',p.end+'%'));if(p.end<15)h.lastChild.style.color='#FFC04D';li.append(h);ul.append(li);R.append(ul);
   if(n>1&&IOS!==null){const q=el('p','full',`Want the exact charger for stop${n>2?'s 2 to '+n:' 2'}? Plan this drive in the app. That part's free.`);R.append(q)}
   const sp=speeds(x);if(sp)R.append(sp);
-  const bits=[];if(x.wea&&x.w!=='65'){const t=x.wea.map(q=>q.f),lo=Math.min(...t),hi=Math.max(...t),T=f=>KM?Math.round((f-32)/1.8)+'°C':Math.round(f)+'°F';bits.push(`Figured for ${lo===hi?T(lo):T(lo)+' to '+T(hi)} on the way`)}else if(!x.wea)bits.push("The forecast wasn't available, so this is for a mild day");else bits.push('Figured for a mild day');
+  const bits=[];if(x.wea&&x.w!=='65'){const t=x.wea.map(q=>q.f),lo=Math.min(...t),hi=Math.max(...t),T=f=>KM?Math.round((f-32)/1.8)+'°C':Math.round(f)+'°F';bits.push(`${x.wea.guess?'No forecast right now, so this is for typical '+new Date().toLocaleString('en-US',{month:'long'})+' weather, about ':'Figured for '}${lo===hi?T(lo):T(lo)+' to '+T(hi)} on the way`)}else if(!x.wea)bits.push("The forecast wasn't available, so this is for a mild day");else bits.push('Figured for a mild day');
   if(!x.h)bits.push("hills aren't counted this time");R.append(el('p','hint',bits.join('; ')+'.'),app(x));go(R)}
 function go(R){R.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 // iPhone or iPad: true. A computer: false. Android: null, where there's no app to send anyone to, so nothing is held back.
@@ -131,9 +138,9 @@ function chart(p,x){const W=Math.max(300,Math.min(640,document.querySelector('ma
   for(const q of p.stops){leg(q.c.mile,q.arrive);m0=q.c.mile;soc=q.to;pts.push([X(m0),Y(soc)])}leg(M,p.end);
   d='M'+pts.map(q=>q.map(n=>n.toFixed(1)).join(',')).join('L');s.append(S('path',{d:d+`L${X(M)},${Y(0)}L${X(0)},${Y(0)}Z`,fill:'rgba(205,43,49,.18)'}),S('path',{d,fill:'none',stroke:'#FF5A60','stroke-width':3,'stroke-linejoin':'round'}));
   for(const q of p.stops)s.append(S('circle',{cx:X(q.c.mile),cy:Y(q.arrive),r:4.5,fill:'#FFC04D'}),S('text',{x:X(q.c.mile),y:Y(q.to)-7,'text-anchor':X(q.c.mile)>W-60?'end':'middle',fill:'#FFC04D'},q.to+'%'));
-  s.append(S('circle',{cx:X(M),cy:Y(p.end),r:4.5,fill:'#5FD38A'}),S('text',{x:l,y:H-6,fill:'#B4B4BB'},x.A.name.slice(0,24)),S('text',{x:W-r,y:H-6,'text-anchor':'end',fill:'#B4B4BB'},x.B.name.slice(0,24)));return s}
+  s.append(S('circle',{cx:X(M),cy:Y(p.end),r:4.5,fill:p.end<15?'#FFC04D':'#5FD38A'}),S('text',{x:l,y:H-6,fill:'#B4B4BB'},x.A.name.slice(0,24)),S('text',{x:W-r,y:H-6,'text-anchor':'end',fill:'#B4B4BB'},x.B.name.slice(0,24)));return s}
 
-$('src').textContent='Chargers: US Department of Energy station list, Dec 31, 2026. Weather: National Weather Service. Hills: Terrain Tiles. '+(apple?'Roads: Apple Maps.':'Roads: © OpenStreetMap contributors, OSRM.')+' Towns: GeoNames (CC BY 4.0).'+' Your start and end go to the map and weather services to work out the drive. This site doesn\'t save them.';
+$('src').textContent='Chargers: US Department of Energy station list, Dec 31, 2026. Weather: National Weather Service and Environment and Climate Change Canada. Hills: Terrain Tiles. '+(apple?'Roads: Apple Maps.':'Roads: © OpenStreetMap contributors, OSRM.')+' Towns: GeoNames (CC BY 4.0).'+' Your start and end go to the map and weather services to work out the drive. This site doesn\'t save them.';
 // A link someone shared opens straight to their trip. One with only the places (or only the car) fills those in and waits.
 async function fromLink(){const H=location.hash.slice(1),q=new URLSearchParams(H),cars=await carsP.catch(()=>[]);let c=cars.find(c=>c.id===q.get('c'));
  const want=new URLSearchParams(location.search).get('car');
