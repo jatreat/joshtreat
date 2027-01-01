@@ -3,12 +3,12 @@
 const R=Math.PI/180;
 const flat=(a,b)=>{const y=(b[0]-a[0])*69.05,x=(b[1]-a[1])*69.17*Math.cos((a[0]+b[0])/2*R);return Math.sqrt(x*x+y*y)};
 const speedCost=v=>.308+.0000486*v*v;
-const cold=f=>f==null?1:f<25?1.2:f<40?1.12:f<50?1.06:1;
+const cold=f=>f==null?1:f<20?Math.min(1.5,1.2+.0075*(20-f)):f<25?1.2:f<40?1.12:f<50?1.06:1;
 // How long the road is at each point, scaled to the distance the directions give.
 function road(pts,miles){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+flat(pts[i-1],pts[i]));const k=miles/(cum[cum.length-1]||1);return{pts,cum:cum.map(x=>x*k),miles}}
 function at(r,m){let lo=0,hi=r.cum.length-1;while(hi-lo>1){const c=lo+hi>>1;r.cum[c]<=m?lo=c:hi=c}const s=r.cum[hi]-r.cum[lo],t=s>0?Math.min(1,Math.max(0,(m-r.cum[lo])/s)):0,a=r.pts[lo],b=r.pts[hi];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 function bearing(a,b){const p=a[0]*R,q=b[0]*R,d=(b[1]-a[1])*R;return(Math.atan2(Math.sin(d)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(d))/R+360)%360}
-function weatherFactor(w,brg){if(!w)return 1;let f=1;if(w.wind!=null&&w.from!=null)f+=.009*w.wind*Math.cos((w.from-brg)*R);if(w.wet)f*=w.wet;return Math.min(1.35,Math.max(.85,f*cold(w.f)))}
+function weatherFactor(w,brg){if(!w)return 1;let f=1;if(w.wind!=null&&w.from!=null)f+=.009*w.wind*Math.cos((w.from-brg)*R);if(w.wet)f*=w.wet;const c=cold(w.f);return Math.min(1.35*Math.max(1,c/1.2),Math.max(.85,f*c))}
 // Battery % used from the start to every half mile: speed, weather and hills.
 function usage(r,car,o){
   const n=Math.max(4,Math.round(r.miles/.5)),step=r.miles/n,mph=r.miles/(o.minutes/60);
