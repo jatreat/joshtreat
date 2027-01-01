@@ -51,9 +51,9 @@ async function weather(r,minutes,leave){const n=Math.max(1,Math.min(8,Math.round
 // ---- the form
 const years=n=>{const m=n.match(/^(\d{4})(?:[–-](\d{2}))?/);if(!m)return[0,9999];const a=+m[1];return[a,m[2]?Math.floor(a/100)*100+ +m[2]:a]};
 const fits=(n,q)=>{const p=plain(n),[a,b]=years(n);return plain(q).split(' ').filter(Boolean).every(w=>p.includes(w)||(/^\d{4}$/.test(w)&&+w>=a&&+w<=b))};
-let car=null;const place={a:null,b:null};
+let car=null,autorun=false;const place={a:null,b:null};
 function options(ul,items,pick){ul.innerHTML='';for(const x of items){const li=el('li'),b=el('button');b.type='button';b.append(el('span','',x.name));if(x.sub){const s=el('span','',', '+x.sub);s.style.color='var(--soft)';b.append(s)}b.onclick=()=>pick(x);li.append(b);ul.append(li)}ul.hidden=!items.length}
-function pickCar(c){car=c;$('car').value=c.name;$('cl').hidden=true;$('none').hidden=true;$('adbox').hidden=c.port===1&&!c.tesla;$('ad').checked=false;$('adt').textContent=c.tesla?'I carry a CCS adapter':'I carry a NACS adapter for Superchargers'}
+function pickCar(c){car=c;$('car').value=c.name;$('cl').hidden=true;$('none').hidden=true;$('adbox').hidden=c.port===1&&!c.tesla;$('ad').checked=false;$('adt').textContent=c.tesla?'I carry a CCS adapter':'I carry a NACS adapter for Superchargers';try{localStorage.setItem('plan.car',c.id)}catch(e){}if(autorun){autorun=false;say('');run()}}
 $('car').addEventListener('input',async()=>{car=null;$('adbox').hidden=true;const q=$('car').value.trim(),cars=await carsP;if(q!==$('car').value.trim())return;const hits=q.length<2?[]:cars.filter(c=>fits(c.name,q)).sort((a,b)=>years(b.name)[1]-years(a.name)[1]);options($('cl'),hits.slice(0,8),pickCar);$('none').hidden=q.length<2||hits.length>0});
 for(const k of['a','b']){const inp=$(k),ul=$(k+'l');let t,run=0;
   inp.addEventListener('input',()=>{place[k]=null;clearTimeout(t);const q=inp.value.trim(),me=++run;if(q.length<2){ul.hidden=true;return}
@@ -134,11 +134,18 @@ function chart(p,x){const W=Math.max(300,Math.min(640,document.querySelector('ma
   s.append(S('circle',{cx:X(M),cy:Y(p.end),r:4.5,fill:'#5FD38A'}),S('text',{x:l,y:H-6,fill:'#B4B4BB'},x.A.name.slice(0,24)),S('text',{x:W-r,y:H-6,'text-anchor':'end',fill:'#B4B4BB'},x.B.name.slice(0,24)));return s}
 
 $('src').textContent='Chargers: US Department of Energy station list, Dec 31, 2026. Weather: National Weather Service. Hills: Terrain Tiles. '+(apple?'Roads: Apple Maps.':'Roads: © OpenStreetMap contributors, OSRM.')+' Towns: GeoNames (CC BY 4.0).'+' Your start and end go to the map and weather services to work out the drive. This site doesn\'t save them.';
-// A link someone shared opens straight to their trip.
-{const q=new URLSearchParams(location.hash.slice(1)),cars=await carsP.catch(()=>[]),c=cars.find(c=>c.id===q.get('c'));if(c)pickCar(c);
- const raw=/(?:^|&)t=([^&]+)/.exec(location.hash.slice(1));const t=raw?raw[1].split(';').map(s=>/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(.{1,200})$/.exec(s)):[];
+// A link someone shared opens straight to their trip. One with only the places (or only the car) fills those in and waits.
+async function fromLink(){const H=location.hash.slice(1),q=new URLSearchParams(H),cars=await carsP.catch(()=>[]);let c=cars.find(c=>c.id===q.get('c'));
+ const want=new URLSearchParams(location.search).get('car');
+ if(!c&&!want){let id=null;try{id=localStorage.getItem('plan.car')}catch(e){}c=cars.find(c=>c.id===id)}
+ if(c)pickCar(c);else if(want){$('car').value=want.slice(0,40);$('car').dispatchEvent(new Event('input'))}
+ const at=s=>{const m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(.{1,200})$/.exec(s||'');if(!m)return null;let n='';try{n=decodeURIComponent(m[3]).slice(0,60)}catch(e){}return{name:n||'Here',p:[+m[1],+m[2]]}};
+ const raw=k=>(new RegExp('(?:^|&)'+k+'=([^&]+)').exec(H)||[])[1],t=(raw('t')||'').split(';').map(at),b=at(raw('b'));
+ const set=(k,x)=>{place[k]=x;$(k).value=x.name};
  for(const k of['s','v','w'])if(q.get(k)&&[...$(k).options].some(o=>o.value===q.get(k)))$(k).value=q.get(k);
  if(q.get('ad')&&c)$('ad').checked=true;
- if(t.length===2&&t[0]&&t[1]){['a','b'].forEach((k,i)=>{let n='';try{n=decodeURIComponent(t[i][3]).slice(0,60)}catch(e){}place[k]={name:n||'Here',p:[+t[i][1],+t[i][2]]};$(k).value=n});if(c)run()}}
+ if(t.length===2&&t[0]&&t[1]){set('a',t[0]);set('b',t[1]);if(c)run();else{autorun=true;say('Pick your car and you\'ll see the stops for this drive.');if(!want)$('car').focus()}}
+ else if(b){set('b',b);say('Where are you starting from?');(c?$('a'):$('car')).focus()}}
+await fromLink();addEventListener('hashchange',()=>{if(!busy)fromLink()});
 window.__ev={suggest,directions,heights,weather,carsP,dbP};
 })();

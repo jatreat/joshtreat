@@ -41,6 +41,7 @@ a:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-r
   <p id="lead">Treated EV works out where to charge, how long to stay and what you'll have left when you get there.</p>
   <ol id="stops" hidden></ol>
   <a class="b go" id="open" hidden>Open in Treated EV</a>
+  <a class="b get" id="web" hidden>See the stops for your car</a>
   <a class="b get" href="https://apps.apple.com/us/app/id6850316163">Get it free on the App Store</a>
   <p class="small" id="how" hidden>New to it? Get the app, pick your car, then come back here and tap Open in Treated EV. It's for iPhone and iPad.</p>
   <p class="small"><a href="/treated-ev/">More about the app</a></p>
@@ -67,6 +68,13 @@ a:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-r
   }
   var open = document.getElementById('open');
   open.href = 'treatedbattery://trip?' + raw;
+  // In the US and Canada the website can plan it too, so there's something to see without the app.
+  var end = /^(-?[\d.]+),(-?[\d.]+),/.exec(parts[parts.length - 1]);
+  if (end && +end[1] > 24 && +end[1] < 72 && +end[2] < -52 && +end[2] > -170) {
+    var web = document.getElementById('web');
+    web.href = '/treated-ev/plan/#b=' + parts[parts.length - 1];
+    web.hidden = false;
+  }
   open.hidden = false; document.getElementById('how').hidden = false;
 })();
 </script>
