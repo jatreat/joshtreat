@@ -142,7 +142,7 @@ function chart(p,x){const W=Math.max(300,Math.min(640,document.querySelector('ma
 
 $('src').textContent='Chargers: US Department of Energy station list, Dec 31, 2026. Weather: National Weather Service and Environment and Climate Change Canada. Hills: Terrain Tiles. '+(apple?'Roads: Apple Maps.':'Roads: © OpenStreetMap contributors, OSRM.')+' Towns: GeoNames (CC BY 4.0).'+' Your start and end go to the map and weather services to work out the drive. This site doesn\'t save them.';
 // A link someone shared opens straight to their trip. One with only the places (or only the car) fills those in and waits.
-async function fromLink(){const H=location.hash.slice(1),q=new URLSearchParams(H),cars=await carsP.catch(()=>[]);let c=cars.find(c=>c.id===q.get('c'));
+async function fromLink(){const H=location.hash.slice(1).replace(/%3B(?=-?\d+(?:\.\d+)?(?:,|%2C))/gi,';').replace(/(-?\d+(?:\.\d+)?)%2C(-?\d+(?:\.\d+)?)%2C/gi,'$1,$2,').replace(/&amp;/g,'&'),q=new URLSearchParams(H),cars=await carsP.catch(()=>[]);let c=cars.find(c=>c.id===q.get('c'));
  const want=new URLSearchParams(location.search).get('car');
  if(!c&&!want){let id=null;try{id=localStorage.getItem('plan.car')}catch(e){}c=cars.find(c=>c.id===id)}
  if(c)pickCar(c);else if(want){$('car').value=want.slice(0,40);$('car').dispatchEvent(new Event('input'))}
