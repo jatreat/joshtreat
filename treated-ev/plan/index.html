@@ -73,6 +73,13 @@ footer p { font-size:.95rem; max-width:none; margin:0; }
 .go:hover { background:#B72328; } .go:disabled { opacity:.6; cursor:default; }
 .ac { position:relative; }
 .check { display:flex; gap:.7rem; align-items:center; min-height:44px; margin:.2rem 0 1rem; font-weight:500; color:#D8D8DC; cursor:pointer; }
+.nets { margin:.2rem 0 1rem; }
+.nets summary { min-height:44px; display:flex; align-items:center; gap:.4rem; cursor:pointer; font-weight:500; color:#D8D8DC; list-style:none; }
+.nets summary::-webkit-details-marker { display:none; }
+.nets summary::after { content:""; margin-left:auto; width:9px; height:9px; border-right:2px solid var(--soft); border-bottom:2px solid var(--soft); transform:rotate(45deg); flex:none; margin-right:.5rem; }
+.nets[open] summary::after { transform:rotate(-135deg); }
+.netlist { display:grid; grid-template-columns:1fr 1fr; column-gap:1rem; }
+.netlist .check { margin:0; }
 .check input { width:22px; height:22px; accent-color:var(--red); flex:none; }
 details.set { margin:0 0 1.2rem; } details.set summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--redtext); }
 .big { font-size:clamp(1.5rem,5vw,2.1rem); line-height:1.15; margin:.2rem 0 .3rem !important; letter-spacing:-.02em; }
@@ -112,7 +119,6 @@ svg text { font:600 12px -apple-system,Arial,sans-serif; }
       <p class="hint" id="none" hidden>No match. Try just the model, like "Ioniq".</p>
     </div>
     <label class="check" id="adbox" hidden><input type="checkbox" id="ad"><span id="adt"></span></label>
-    <label class="check" id="scbox" hidden><input type="checkbox" id="sc"><span>Superchargers only</span></label>
     <div class="f"><label for="a">From</label><input type="text" id="a" placeholder="City or address" spellcheck="false"><ul class="list" id="al" hidden></ul></div>
     <div class="f"><label for="b">To</label><input type="text" id="b" placeholder="City or address" spellcheck="false"><ul class="list" id="bl" hidden></ul></div>
     <div class="two">
@@ -120,6 +126,10 @@ svg text { font:600 12px -apple-system,Arial,sans-serif; }
       <div class="f"><label for="w">Weather</label><select id="w"><option value="now">Leaving now (forecast)</option><option value="tom">Tomorrow at 9 AM (forecast)</option><option value="65">Mild day</option><option value="30">Below freezing</option><option value="10">Really cold</option></select></div>
     </div>
     <div class="f"><label for="v">Highway speed</label><select id="v"></select></div>
+    <details class="nets" id="nb"><summary><span>Charging networks: <b id="nt">any</b></span></summary>
+      <p class="hint">Tick the ones you like and it'll only stop at those.</p>
+      <div class="netlist" id="nl"></div>
+    </details>
     <button class="go" id="go">Show my stops</button>
     <p id="msg" role="status" hidden></p>
   </form>
@@ -143,7 +153,7 @@ svg text { font:600 12px -apple-system,Arial,sans-serif; }
   </section>
 </main>
 <footer><div class="wrap"><p>&copy; 2026 Josh Treat · <a href="/treated-ev/">Treated EV</a> · <a href="/treated-ev/privacy/">Privacy policy</a></p></div></footer>
-<script src="engine.js?v=19"></script>
-<script src="page.js?v=19"></script>
+<script src="engine.js?v=20"></script>
+<script src="page.js?v=20"></script>
 </body>
 </html>
