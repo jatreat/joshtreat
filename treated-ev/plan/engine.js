@@ -15,7 +15,7 @@ function usage(r,car,o){
   const pace=mph>=50?speedCost(o.pace)/speedCost(75):1;
   let base=(mph>=50?.56:car.beats?(mph>=45?.44:.42):(mph>=45?.5:.46))*car.scale;
   if(car.epa>50)base=Math.min(Math.max(base,100/(car.epa*(car.beats?1.15:1.05))),100/(car.epa*.45));
-  base*=pace;
+  base*=pace;if(o.tires)base*=1.05;
   const h=o.heights,kg=1000+18*car.kwh,rise=d=>{const e=kg*9.81*Math.abs(d)/3.6e6;return(d>0?e/.9:-e*.6)/car.kwh*100};
   let sm=null;if(h&&h.length>2){let last=h.find(x=>x!=null)||0;const g=h.map(x=>x==null?last:(last=x));sm=g.map((_,i)=>(g[Math.max(0,i-1)]+g[i]+g[Math.min(g.length-1,i+1)])/3)}
   const U=[0];let ref=sm?sm[0]:0;

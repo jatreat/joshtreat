@@ -90,11 +90,11 @@ async function run(){
     const r=EV.road(d.pts,d.miles),w=$('w').value,leave=w==='tom'?new Date(new Date().setHours(33,0,0,0)).getTime():Date.now();
     const pace=+$('v').value,[db,h,wea]=await Promise.all([dbP(),heights(r).catch(()=>null),w==='now'||w==='tom'?weather(r,d.minutes,leave).catch(()=>null):[{f:+w}]]);
     const mph=d.miles/(d.minutes/60),hw=mph>=55?.9:mph>=45?.6:.2,drive=d.minutes,at=v=>drive*(1-hw+hw*75/v);
-    const o={minutes:drive,at,pace,start:+$('s').value,adapter:$('ad').checked,heights:h,weather:wea};
+    const o={minutes:drive,at,pace,start:+$('s').value,adapter:$('ad').checked,tires:$('wt').checked,heights:h,weather:wea};
     const nets=picked(),use=onNets(db,nets),p=EV.plan(r,use,car,o);o.only=nets;
     if(p.ok)p.minutes+=at(pace)-drive;
     show(p,{A,B,d,w,wea,h,o,r,db,use});
-    history.replaceState(null,'','#c='+encodeURIComponent(car.id)+'&t='+[A,B].map(x=>x.p.map(n=>n.toFixed(3)).join(',')+','+encodeURIComponent(x.name).replace(/[.!~*'();]/g,c=>'%'+c.charCodeAt(0).toString(16))).join(';')+'&s='+o.start+'&v='+pace+'&w='+w+(o.adapter?'&ad=1':'')+(nets.length?'&n='+nets.map(x=>x[0]).join('.'):''));
+    history.replaceState(null,'','#c='+encodeURIComponent(car.id)+'&t='+[A,B].map(x=>x.p.map(n=>n.toFixed(3)).join(',')+','+encodeURIComponent(x.name).replace(/[.!~*'();]/g,c=>'%'+c.charCodeAt(0).toString(16))).join(';')+'&s='+o.start+'&v='+pace+'&w='+w+(o.adapter?'&ad=1':'')+(o.tires?'&wt=1':'')+(nets.length?'&n='+nets.map(x=>x[0]).join('.'):''));
   }catch(e){console.log(e);say(e.message==='noroute'?"There's no road between those two.":"That didn't load. Check your connection and try it again.")}
   finally{busy=false;$('go').disabled=false;$('go').textContent='Show my stops'}
 }
@@ -169,7 +169,7 @@ async function fromLink(){const H=location.hash.slice(1).replace(/%3B(?=-?\d+(?:
  const raw=k=>(new RegExp('(?:^|&)'+k+'=([^&]+)').exec(H)||[])[1],t=(raw('t')||'').split(';').map(at),b=at(raw('b'));
  const set=(k,x)=>{place[k]=x;$(k).value=x.name};
  for(const k of['s','v','w'])if(q.get(k)&&[...$(k).options].some(o=>o.value===q.get(k)))$(k).value=q.get(k);
- if(q.get('ad')&&c)$('ad').checked=true;teslaOnly();if(q.has('n')||q.has('sc')){const w=(q.get('n')||'').split('.').concat(q.get('sc')?'tesla':[]);for(const[k]of NETS){const i=$('n-'+k);i.checked=w.includes(k)&&!i.parentNode.hidden}}else if(q.has('t'))for(const[k]of NETS)$('n-'+k).checked=false;netText();
+ if(q.get('ad')&&c)$('ad').checked=true;if(q.has('wt')||q.has('t'))$('wt').checked=q.get('wt')==='1';teslaOnly();if(q.has('n')||q.has('sc')){const w=(q.get('n')||'').split('.').concat(q.get('sc')?'tesla':[]);for(const[k]of NETS){const i=$('n-'+k);i.checked=w.includes(k)&&!i.parentNode.hidden}}else if(q.has('t'))for(const[k]of NETS)$('n-'+k).checked=false;netText();
  if(t.length===2&&t[0]&&t[1]){set('a',t[0]);set('b',t[1]);if(c)run();else{autorun=true;say('Pick your car and you\'ll see the stops for this drive.');if(!want)$('car').focus()}}
  else if(b){set('b',b);say('Where are you starting from?');(c?$('a'):$('car')).focus()}}
 await fromLink();addEventListener('hashchange',()=>{if(!busy)fromLink()});
