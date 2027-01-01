@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EV trip planner: where you'd charge, and what you'd have left</title>
+<meta name="description" content="Pick your EV and a drive in the US or Canada. See where you'd charge, for how long and what you'd have left when you get there. Free, nothing to install.">
+<link rel="canonical" href="https://joshtreat.com/treated-ev/plan/">
+<meta name="apple-itunes-app" content="app-id=6850316163">
+<meta name="theme-color" content="#0B0B0C">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Where would your EV charge on this drive?">
+<meta property="og:description" content="Pick your car and a drive. See the stops, how long each one takes and what you'd have left. Free, nothing to install.">
+<meta property="og:url" content="https://joshtreat.com/treated-ev/plan/">
+<meta property="og:image" content="https://joshtreat.com/treated-ev/plan/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/treated-ev/img/icon.png" type="image/png">
+<style>
+:root { --bg:#0B0B0C; --card:#19191B; --line:#2C2C30; --ink:#F5F5F6; --soft:#B4B4BB; --red:#CD2B31; --redtext:#FF7A7F; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 max(22px, env(safe-area-inset-left,0px)); }
+h1 { font-size:clamp(2.3rem, 6.4vw, 4rem); line-height:1.05; letter-spacing:-.025em; margin:1.1rem 0 1rem; text-wrap:balance; }
+h2 { font-size:clamp(1.5rem, 3.4vw, 2.1rem); line-height:1.15; letter-spacing:-.015em; margin:0 0 .7rem; text-wrap:balance; }
+h3 { font-size:1.08rem; margin:0 0 .3rem; }
+p { margin:0 0 1rem; max-width:36rem; color:var(--soft); }
+a { color:var(--redtext); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:3px solid var(--redtext); outline-offset:3px; border-radius:6px; }
+
+.top { padding-top:2.4rem; max-width:44rem; }
+h1 { font-size:clamp(2.1rem, 6vw, 3.2rem); }
+.lead { font-size:1.15rem; color:#D8D8DC; }
+form, .result { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:1.4rem; margin:1.6rem 0; }
+.f { margin-bottom:1.15rem; }
+label, legend { display:block; font-weight:600; margin-bottom:.4rem; padding:0; }
+fieldset { border:0; margin:0 0 1.2rem; padding:0; }
+.seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#0F0F11; border:1px solid var(--line); border-radius:14px; padding:5px; }
+.seg label { margin:0; text-align:center; border-radius:10px; padding:.65rem .4rem; cursor:pointer; color:var(--soft); }
+.seg input { position:absolute; opacity:0; width:1px; height:1px; }
+.seg label:has(input:checked) { background:#303036; color:var(--ink); }
+.seg label:has(input:focus-visible) { outline:3px solid var(--redtext); outline-offset:2px; }
+input[type=text], select { width:100%; font:inherit; font-size:1.0625rem; color:var(--ink); background:#0F0F11; border:1px solid #6A6A73; border-radius:12px; padding:.8rem .9rem; min-height:50px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline:3px solid var(--redtext); outline-offset:2px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.unit { display:grid; grid-template-columns:1fr 5.6rem; gap:.5rem; }
+.unit.p { grid-template-columns:1fr auto; }
+.unit > span { align-self:center; color:var(--soft); }
+.hint { font-size:.93rem; margin:.45rem 0 0; }
+.list { list-style:none; margin:.5rem 0 0; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.list button { width:100%; min-height:46px; text-align:left; font:inherit; color:var(--ink); background:#0F0F11; border:0; border-bottom:1px solid var(--line); padding:.7rem .9rem; cursor:pointer; }
+.list li:last-child button { border-bottom:0; }
+.list button:hover { background:#222226; }
+.result h2 { margin-bottom:.5rem; }
+.result dl { margin:1rem 0; }
+.result dl div { display:flex; justify-content:space-between; gap:1rem; padding:.7rem 0; border-top:1px solid var(--line); }
+dt { color:var(--soft); } dd { margin:0; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.good { color:#5FD38A; } .warn { color:#FFC04D; }
+.get { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; padding:.95rem 1.5rem; border-radius:14px; }
+.get:hover { background:#B72328; }
+.app { border-top:1px solid var(--line); margin-top:1.2rem; padding-top:1.3rem; }
+.app p { margin-bottom:.9rem; }
+.more { border-top:1px solid var(--line); padding:2.6rem 0; }
+.more ul { color:var(--soft); padding-left:1.2rem; margin:0 0 1rem; max-width:36rem; }
+.more li { margin-bottom:.5rem; }
+footer { border-top:1px solid var(--line); padding:2rem 0 3rem; }
+footer p { font-size:.95rem; max-width:none; margin:0; }
+@media (max-width:560px) { .two { grid-template-columns:1fr; gap:0; } form, .result { padding:1.15rem; } .get { display:block; text-align:center; } }
+[hidden] { display:none !important; }
+
+.go { width:100%; font:inherit; font-weight:700; font-size:1.1rem; color:#fff; background:var(--red); border:0; border-radius:14px; min-height:54px; cursor:pointer; }
+.go:hover { background:#B72328; } .go:disabled { opacity:.6; cursor:default; }
+.ac { position:relative; }
+.check { display:flex; gap:.7rem; align-items:center; min-height:44px; margin:.2rem 0 1rem; font-weight:500; color:#D8D8DC; cursor:pointer; }
+.check input { width:22px; height:22px; accent-color:var(--red); flex:none; }
+details.set { margin:0 0 1.2rem; } details.set summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--redtext); }
+.big { font-size:clamp(1.5rem,5vw,2.1rem); line-height:1.15; margin:.2rem 0 .3rem !important; letter-spacing:-.02em; }
+.sub { margin:0; }
+.nums { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:1.2rem 0 .4rem; }
+.nums div { background:#0F0F11; border:1px solid var(--line); border-radius:14px; padding:.75rem .5rem; text-align:center; }
+.nums b { display:block; font-size:1.35rem; line-height:1.2; font-variant-numeric:tabular-nums; } .nums span { color:var(--soft); font-size:.9rem; }
+.stops { list-style:none; margin:1.1rem 0 0; padding:0; }
+.stops li { border-top:1px solid var(--line); padding:1rem 0; }
+.stops .n { display:flex; justify-content:space-between; gap:1rem; font-weight:700; align-items:baseline; } .stops .n span:last-child { white-space:nowrap; color:#FFC04D; font-variant-numeric:tabular-nums; }
+.stops .n.end span:last-child { color:#5FD38A; }
+.stops p { margin:.2rem 0 0; font-size:.98rem; }
+.full { margin-top:.6rem !important; padding:.6rem .8rem; background:#0F0F11; border-radius:10px; max-width:none; }
+svg text { font:600 12px -apple-system,Arial,sans-serif; }
+.chart { margin:1.1rem 0 0; width:100%; height:auto; display:block; }
+.share { font:inherit; font-weight:600; color:var(--ink); background:#303036; border:0; border-radius:14px; min-height:50px; padding:0 1.2rem; cursor:pointer; }
+.acts { display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; }
+#msg { color:#FFC04D; margin:.9rem 0 0; }
+.src { font-size:.88rem; }
+.pro { margin-top:1.1rem; border:1px solid var(--red); border-radius:14px; padding:1rem 1.1rem; background:rgba(205,43,49,.1); } .pro p { margin:0; } .pro h3 { margin:.35rem 0 .3rem; }
+.tag { font-size:.8rem; font-weight:800; letter-spacing:.04em; background:var(--red); color:#fff; border-radius:6px; padding:.12rem .45rem; }
+.perks { padding-left:1.2rem; margin:.4rem 0 1.1rem; color:#D8D8DC; } .perks li { margin-bottom:.35rem; }
+.fine { font-size:.88rem; margin:1rem 0 0 !important; }
+@media (max-width:560px) { .acts > * { width:100%; } }
+</style>
+</head>
+<body>
+<main class="wrap top">
+  <h1>Where would you charge?</h1>
+  <p class="lead">Pick your EV and a drive in the US or Canada. You'll see the stops, how long each one takes and what you'd have left when you get there.</p>
+
+  <form id="f" autocomplete="off">
+    <div class="f">
+      <label for="car">Your car</label>
+      <input type="text" id="car" placeholder="Try 2023 EV6 or Model Y" autocapitalize="off" spellcheck="false" aria-controls="cl">
+      <ul class="list" id="cl" hidden></ul>
+      <p class="hint" id="none" hidden>No match. Try just the model, like "Ioniq".</p>
+    </div>
+    <label class="check" id="adbox" hidden><input type="checkbox" id="ad"><span id="adt"></span></label>
+    <div class="f"><label for="a">From</label><input type="text" id="a" placeholder="City or address" spellcheck="false"><ul class="list" id="al" hidden></ul></div>
+    <div class="f"><label for="b">To</label><input type="text" id="b" placeholder="City or address" spellcheck="false"><ul class="list" id="bl" hidden></ul></div>
+    <div class="two">
+      <div class="f"><label for="s">Battery when you leave</label><select id="s"></select></div>
+      <div class="f"><label for="w">Weather</label><select id="w"><option value="now">Leaving now (forecast)</option><option value="tom">Tomorrow at 9 AM (forecast)</option><option value="65">Mild day</option><option value="30">Below freezing</option><option value="10">Really cold</option></select></div>
+    </div>
+    <div class="f"><label for="v">Highway speed</label><select id="v"></select></div>
+    <button class="go" id="go">Show my stops</button>
+    <p id="msg" role="status" hidden></p>
+  </form>
+
+  <section class="result" id="r" aria-live="polite" tabindex="-1" hidden></section>
+
+  <section class="more">
+    <h2>How it works</h2>
+    <p>It's the same car list, charging speeds and rules as the Treated EV app, cut down to run in a browser.</p>
+    <ul>
+      <li><strong>Range:</strong> your car's highway use, then speed, hills, wind and cold on that road.</li>
+      <li><strong>Charging:</strong> how your car really charges, not just its peak. It slows down as it fills up.</li>
+      <li><strong>Stops:</strong> it aims to get you to each charger with about 20% and likes sites with more stalls.</li>
+    </ul>
+    <p>It's an estimate. It can't see if a charger is broken or busy right now, so check the network's app before you count on one.</p>
+    <p class="src" id="src"></p>
+  </section>
+</main>
+<footer><div class="wrap"><p>&copy; 2026 Josh Treat · <a href="/treated-ev/">Treated EV</a> · <a href="/treated-ev/privacy/">Privacy policy</a></p></div></footer>
+<script src="engine.js?v=11"></script>
+<script src="page.js?v=11"></script>
+</body>
+</html>
